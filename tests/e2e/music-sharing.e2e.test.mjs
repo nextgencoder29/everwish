@@ -323,20 +323,18 @@ describe("sharing", () => {
 
     // Shareable preview shown on the page
     const preview = share.getByTestId("share-preview").locator("img");
-    // Served through the image optimizer, resized for the panel rather than the full 1200×630 PNG.
+    // The route's own half-size card (not next/image: on Vercel it can't use a dynamic route as its source).
     const src = await preview.getAttribute("src");
-    assert.match(src, /^\/_next\/image\?url=/);
-    assert.equal(new URL(src, BASE).searchParams.get("url"), `${tree.path}/image?format=og`);
+    assert.equal(src, `${tree.path}/image?format=og&size=small`);
     await page.locator("#share").scrollIntoViewIfNeeded();
     const shown = await page.waitForFunction(() => {
       const img = document.querySelector('[data-testid="share-preview"] img');
-      return img?.complete && img.naturalWidth > 0 && { w: img.naturalWidth, h: img.naturalHeight, src: img.currentSrc };
+      return img?.complete && img.naturalWidth > 0 && { w: img.naturalWidth, h: img.naturalHeight };
     });
-    const { w, h, src: current } = await shown.jsonValue();
-    assert.ok(w < 1200 && Math.abs(w / h - 1200 / 630) < 0.02, `resized preview ${w}×${h}`);
-    const optimized = await fetch(new URL(current, BASE), { headers: { Accept: "image/webp,image/*" } });
-    assert.equal(optimized.status, 200);
-    assert.ok((await optimized.arrayBuffer()).byteLength < 150_000, "optimized preview is small");
+    assert.deepEqual(await shown.jsonValue(), { w: 600, h: 315 });
+    const small = await fetch(new URL(src, BASE));
+    assert.equal(small.status, 200);
+    assert.ok((await small.arrayBuffer()).byteLength < 200_000, "the panel preview is small");
     await shot(page.locator("#share"), "s2-share-panel");
     assert.deepEqual(errors, []);
     await context.close();

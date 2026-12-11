@@ -155,8 +155,8 @@ export function ShareControls({ url, imagePath, title, ownerName }: { url: strin
       <figure className="space-y-2" data-testid="share-preview">
         <figcaption className="text-[13px] text-fog">Link preview, as friends see it in their chats</figcaption>
         <div className="overflow-hidden rounded-xl border border-line bg-night-950/60">
-          {/* Resized by the image optimizer: the card itself is a 1200×630 PNG of ~450 KB. */}
-          <Image src={preview} alt={`Preview of ${title}`} width={1200} height={630} sizes="(min-width: 1024px) 420px, 92vw" className="aspect-[1200/630] w-full bg-night-900 object-cover" />
+          {/* The route's own half-size PNG: Vercel's optimizer can't use a dynamic route as its source. */}
+          <Image src={`${preview}&size=small`} alt={`Preview of ${title}`} width={1200} height={630} unoptimized className="aspect-[1200/630] w-full bg-night-900 object-cover" />
           <div className="px-3 py-2">
             <p className="truncate text-[14px] text-snow">{title}</p>
             <p className="truncate text-[12px] text-fog">{url.replace(/^https?:\/\//, "")}</p>

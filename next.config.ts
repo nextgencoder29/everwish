@@ -15,8 +15,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   poweredByHeader: false,
   images: {
-    // Artwork, plus the tree's link-preview card (shown resized in the share panel).
-    localPatterns: [{ pathname: "/assets/**", search: "" }, { pathname: "/tree/**", search: "?format=og" }],
+    // Artwork only. The tree's link-preview card is already a finished PNG and is shown
+    // unoptimized: on Vercel the optimizer can't fetch a dynamic route as its source.
+    localPatterns: [{ pathname: "/assets/**", search: "" }],
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
