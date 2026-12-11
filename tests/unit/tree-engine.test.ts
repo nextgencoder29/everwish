@@ -26,7 +26,7 @@ const decorations = new Map(
 const reducer = createEditorReducer({ designs, decorations });
 
 const base: TreeConfig = {
-  templateId: "cone", backgroundId: "snowy-forest", musicTrackId: null,
+  templateId: "cone", backgroundId: "starry-forest", musicTrackId: null,
   lightsEnabled: true, lightStyle: "warm", snowfall: false, decorations: [],
 };
 const run = (state: EditorState, ...actions: Parameters<typeof reducer>[1][]) => actions.reduce(reducer, state);

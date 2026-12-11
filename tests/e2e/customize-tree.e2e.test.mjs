@@ -40,7 +40,7 @@ async function ownerWithTree(starter = ["bauble-red", "bauble-gold"]) {
     method: "POST", key: PUBLISHABLE, token: session.access_token,
     body: {
       p_request_id: crypto.randomUUID(), p_username: username, p_display_name: "Ivy", p_owner_name: "Ivy",
-      p_title: "Ivy's tree", p_template_id: "snowy-pine", p_background_id: "snowy-forest", p_music_track_id: null,
+      p_title: "Ivy's tree", p_template_id: "snowy-pine", p_background_id: "starry-forest", p_music_track_id: null,
       p_lights_enabled: true, p_starter_decorations: starter,
     },
   });
@@ -62,7 +62,7 @@ before(async () => {
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   [ornament] = await rest("/rest/v1/decorations?kind=eq.ornament&is_active=eq.true&select=id,name&order=sort_order&limit=1");
   [otherDesign] = await rest("/rest/v1/tree_templates?is_active=eq.true&id=neq.snowy-pine&category=eq.classic&select=id,name&order=sort_order&limit=1");
-  [otherBackground] = await rest("/rest/v1/backgrounds?is_active=eq.true&id=neq.snowy-forest&select=id,name&order=sort_order&limit=1");
+  [otherBackground] = await rest("/rest/v1/backgrounds?is_active=eq.true&id=neq.starry-forest&select=id,name&order=sort_order&limit=1");
 });
 after(async () => browser?.close());
 

@@ -29,7 +29,7 @@ const publishArgs = (overrides: Partial<Database["public"]["Functions"]["publish
   p_owner_name: "Pat",
   p_title: "Pat's tree",
   p_template_id: "snowy-pine",
-  p_background_id: "snowy-forest",
+  p_background_id: "starry-forest",
   p_music_track_id: "everwish-theme",
   p_lights_enabled: false,
   p_starter_decorations: [] as string[],
@@ -105,12 +105,12 @@ describe("publish_tree", () => {
       owner_name: "Pat",
       owner_username: args.p_username,
       template_id: "snowy-pine",
-      background_id: "snowy-forest",
+      background_id: "starry-forest",
       music_track_id: "everwish-theme",
       lights_enabled: false,
       is_owner: false,
     });
-    expect(pub.config).toMatchObject({ templateId: "snowy-pine", backgroundId: "snowy-forest", lightsEnabled: false });
+    expect(pub.config).toMatchObject({ templateId: "snowy-pine", backgroundId: "starry-forest", lightsEnabled: false });
     const placed = (pub.config as { decorations: { decorationId: string }[] }).decorations;
     expect(placed.map((d) => d.decorationId)).toEqual(decorationIds);
   });

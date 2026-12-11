@@ -78,7 +78,7 @@ select results_eq($$ select light_style, snowfall from public.tree_customization
 select throws_ok($$ select tests.save(1, tests.cfg()) $$, 'P0001', 'VERSION_CONFLICT', 'stale editor is rejected');
 
 -- Switching design: placements must be valid for the new design's area.
-select is(tests.save(2, tests.cfg(jsonb_build_object('templateId', 'golden-luxe', 'backgroundId', 'snowy-forest',
+select is(tests.save(2, tests.cfg(jsonb_build_object('templateId', 'golden-luxe', 'backgroundId', 'starry-forest',
             'decorations', jsonb_build_array(
               tests.at_slot('golden-luxe', 0, 'bauble-red', '{"layer":"back","z":0,"scale":1.5,"rotation":-30}'),
               tests.at_slot('golden-luxe', 2, 'bauble-gold'),
@@ -90,7 +90,7 @@ select results_eq($$ select config->'decorations'->0->>'decorationId', config->'
                        from public.get_tree_customization('custTree') $$,
                   $$ values ('bauble-red', 'back', 1.5, -30) $$, 'config lists back-layer decorations first, with scale and rotation');
 select results_eq($$ select config->>'backgroundId', config->'musicTrackId' from public.get_public_tree('custTree') $$,
-                  $$ values ('snowy-forest', 'null'::jsonb) $$, 'public page sees the saved configuration');
+                  $$ values ('starry-forest', 'null'::jsonb) $$, 'public page sees the saved configuration');
 
 -- ---------- Validation ---------------------------------------------------------------
 select throws_ok($$ select tests.save(3, tests.cfg('{"templateId":"nope"}')) $$,         'P0001', 'INVALID_TEMPLATE',   'unknown design');

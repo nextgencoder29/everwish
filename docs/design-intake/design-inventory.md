@@ -18,7 +18,7 @@ library that the screens will use.
 | Trees ("12 Unique Trees") | 15 shown | Classic Pine, Snowy Pine, Laverder Glow, Cherry Blossom, Peppermint, Golden Luxs, Velset Red, Emerald Frost, Aurora Blue, Pastal Dreamt, Copper Glow, Starlit White, Mint Evergreen, Sakura Pink, Royal Blue | PNG/SVG, transparent |
 | Tree variations ("Themed Styles") | 8 | Classic (Simple), Elegant, Luxury Gold, Romantic Pink, Ice Crystal, Candy Festive, Vintage Red, Rainbow Glow | PNG/SVG, transparent |
 | Ornaments | 24, unnamed | Baubles: red, gold, silver, rose-gold, blue, green, frosted silver, blush, red-white swirl, red, gold, pink. Then white snowflake, gold snowflake, gold star, silver star, heart, bell, pinecone, red gift, white-gold gift, candy cane, stocking, gingerbread man | PNG/SVG |
-| Backgrounds | 8 | Snowy Cabin Night, Snowy Forest, Mountain Night, Aurora Sky, Cozy Fireplace, Winter Village, Frosty Lake, Starry Forest | JPG/PNG, 1920 × 1080 |
+| Backgrounds | 5 | Aurora Sky, Cozy Fireplace, Snowy Cabin Night, Starry Forest, Winter Village (delivered as separate images, 1672 × 941; replaced the 8 sheet scenes in migration 0020) | JPG |
 | Buttons, labelled | 8 | Create Tree, Save My Tree (primary gold); My Trees, Wishes, Lights, Preview, Share (outline); Decorate (primary gold) | PNG/SVG |
 | Buttons, icon-only | 8 | back ←, forward →, refresh/undo, redo, heart, star, edit (pencil), delete (trash) | PNG/SVG |
 | Wish cards | 3 | Holly ("Dear Akshuu…"), Snowflake ("Dear Friend…"), Cherry blossom ("Dear Loved One…") | PNG/SVG |

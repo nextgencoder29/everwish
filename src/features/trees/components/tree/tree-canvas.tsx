@@ -77,7 +77,9 @@ export function TreeCanvas({
       className={cn("relative isolate aspect-[9/14] w-full overflow-hidden rounded-2xl border border-line bg-night-900", className)}
     >
       {background ? (
-        <Image src={background.image} alt="" fill sizes="(min-width: 1024px) 480px, 100vw" className="-z-10 object-cover" priority />
+        // The scene is portrait (9:14) and the backgrounds are landscape (16:9): filling the
+        // height draws the image about 2.8 × as wide as the scene, so ask for that width.
+        <Image src={background.image} alt="" fill sizes="(min-width: 1024px) 1330px, 277vw" className="-z-10 object-cover" priority />
       ) : null}
       <div className="absolute inset-x-0 top-0 -z-10 h-1/3 bg-gradient-to-b from-night-950/80 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-1/4 bg-gradient-to-t from-night-950/70 to-transparent" />

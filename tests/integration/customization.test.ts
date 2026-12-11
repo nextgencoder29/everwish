@@ -27,7 +27,7 @@ async function publishedTree(client: Client, decorations: string[] = []): Promis
     p_request_id: crypto.randomUUID(),
     p_username: `c_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     p_display_name: "Cy", p_owner_name: "Cy", p_title: "Cy's tree",
-    p_template_id: "snowy-pine", p_background_id: "snowy-forest", p_music_track_id: "everwish-theme",
+    p_template_id: "snowy-pine", p_background_id: "starry-forest", p_music_track_id: "everwish-theme",
     p_lights_enabled: true, p_starter_decorations: decorations,
   }).single();
   if (error) throw error;

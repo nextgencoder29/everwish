@@ -40,7 +40,7 @@ async function publishTree(name, overrides = {}) {
     method: "POST", key: PUBLISHABLE, token: session.access_token,
     body: {
       p_request_id: crypto.randomUUID(), p_username: username, p_display_name: name, p_owner_name: name,
-      p_title: `${name}'s Music Tree`, p_template_id: "snowy-pine", p_background_id: "snowy-forest", p_music_track_id: "winter-night",
+      p_title: `${name}'s Music Tree`, p_template_id: "snowy-pine", p_background_id: "starry-forest", p_music_track_id: "winter-night",
       p_lights_enabled: true, p_starter_decorations: ["bauble-red", "star-gold"], ...overrides,
     },
   });

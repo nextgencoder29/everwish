@@ -17,7 +17,7 @@ const valid: WizardValues = {
   lightsEnabled: true,
   musicTrackId: null,
   starterDecorations: ["a"],
-  backgroundId: "snowy-forest",
+  backgroundId: "starry-forest",
 };
 
 const errorsFor = (patch: Partial<Record<keyof WizardValues, unknown>>) => {
