@@ -89,7 +89,6 @@ Set `E2E_SCREENSHOTS=<folder>` to save a screenshot of every step during the e2e
 ## Known limitations
 
 - Interim, low-resolution artwork cropped from the asset sheet; screens will be rebuilt from the real designs.
-- No audio files have been delivered: music rows show "Preview unavailable: audio file not uploaded yet" when played.
 - Ornament names are placeholders (the sheet has no labels for them).
 - Starter decorations are shown in 8 fixed positions on the tree; wish ornaments placed by friends come with the
   Wishes module.

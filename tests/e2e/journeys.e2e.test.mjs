@@ -18,8 +18,8 @@
  *
  * Only two things are set up behind the UI: the first admin account (made with
  * SQL in production too, see README) and moving the wishes' date back a year,
- * which stands in for waiting until Christmas Day. No music files are in the
- * repository yet, so /audio/** is answered with a generated tone.
+ * which stands in for waiting until Christmas Day. /audio/** is answered with a
+ * short generated tone, so the music steps don't depend on track lengths.
  */
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";

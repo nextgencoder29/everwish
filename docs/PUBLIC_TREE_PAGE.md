@@ -100,7 +100,6 @@ the visitor returns to the tab, so new wishes and the counter appear without a r
 
 ## Known limitations
 
-- No audio files have been delivered, so the player always reports the track as unavailable.
 - Artwork and layout are interim (low-resolution sheet crops; no screen design yet).
 - The section-level error state and loading skeletons are verified by hand (the
   whole-page error was checked by stopping the database API), not by automated tests.

@@ -1,8 +1,8 @@
 /**
  * End-to-end music player and sharing on a public tree.
  *
- * No music files are in the repository yet, so /audio/** is answered here with
- * short generated test tones (a plain sine wave). Browsers run with the strict
+ * /audio/** is answered here with short generated test tones (a plain sine
+ * wave), so track lengths and missing files can be controlled. Browsers run with the strict
  * autoplay policy real visitors have: no sound before a tap or key press.
  */
 import { after, before, describe, test } from "node:test";

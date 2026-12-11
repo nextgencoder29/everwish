@@ -124,7 +124,19 @@ describe("public tree page", () => {
     assert.equal(await page.getByTestId("share-url").inputValue(), `${BASE}/tree/${username}/${slug}`);
     assert.match(await page.getByRole("link", { name: "Share on WhatsApp" }).getAttribute("href"), new RegExp(encodeURIComponent(`/tree/${username}/${slug}`)));
     assert.equal(await page.getByTestId("music-title").textContent(), "Winter Night");
-    await page.locator('[data-testid="music-player"][data-status="unavailable"]').waitFor(); // no audio files delivered yet
+    // The real file from public/audio plays: on its own where the browser allows autoplay, else after a tap
+    const musicPlayer = page.getByTestId("music-player");
+    await page.waitForFunction(() => ["playing", "blocked", "idle", "paused"].includes(document.querySelector('[data-testid="music-player"]')?.dataset.status), null, { timeout: 15000 });
+    if ((await musicPlayer.getAttribute("data-status")) !== "playing") await musicPlayer.getByTestId("music-toggle").click();
+    await page.locator('[data-testid="music-player"][data-status="playing"]').waitFor({ timeout: 15000 });
+    for (const file of ["everwish_theme", "winter_night", "cozy_fireplace", "magical_christmas", "soft_piano_wish"]) {
+      for (const [ext, type] of [["mp3", "audio/mpeg"], ["ogg", "audio/ogg"]]) {
+        const res = await fetch(`${BASE}/audio/${file}.${ext}`);
+        assert.equal(res.status, 200, `${file}.${ext} is served`);
+        assert.equal(res.headers.get("content-type"), type);
+        assert.ok((await res.arrayBuffer()).byteLength > 200_000, `${file}.${ext} is a real recording`);
+      }
+    }
 
     // Top fans: opened wishes, ranked by name; unsigned ones add up in one anonymous row
     const named = page.getByTestId("fan-row");

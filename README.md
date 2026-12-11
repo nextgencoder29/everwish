@@ -92,9 +92,10 @@ cp .env.example .env.local
 - `npm run db:reset` rebuilds the local database from them.
 - `npm run db:types` regenerates `src/types/database.ts` after a schema change.
 
-**Music files:** none are included yet. Put the five tracks in `public/audio/`;
-the expected names are in [docs/MUSIC_AND_SHARING.md](docs/MUSIC_AND_SHARING.md).
-Until then, the player shows "Not uploaded" and skips missing tracks.
+**Music files:** five original tracks, composed in code by
+`scripts/compose-music.py` (no samples, no third-party music), are in
+`public/audio/`. To use your own recordings instead, replace the files and keep
+the names listed in [docs/MUSIC_AND_SHARING.md](docs/MUSIC_AND_SHARING.md).
 
 | Script | What it does |
 |---|---|
@@ -127,8 +128,9 @@ The browser tests start `next start` on port 3000 and stop it afterwards. Notabl
 | `tests/e2e/site-audit.e2e.test.mjs` | Every page, as a visitor, an owner and an admin, at phone, tablet and desktop sizes. Checks for JavaScript and console errors, failed requests, broken images, sideways scrolling, security headers and page timings. API status codes, and that no internals leak. Set `E2E_AUDIT_REPORT=report.json` for the full numbers. |
 | the other `tests/e2e/*.e2e.test.mjs` | Each feature in depth: auth, wizard, editor, public page, wishes, music and sharing, Christmas reveal, fans, notifications and admin |
 
-No music files are in the repository, so the browser tests serve a generated
-tone for `/audio/*`.
+The public tree test plays the real files from `public/audio/`. The music player
+and journeys tests serve short generated tones instead, so they can control
+track lengths and missing files.
 
 ---
 
@@ -201,7 +203,8 @@ tone for `/audio/*`.
    curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://<your-domain>/api/jobs/notifications
    ```
 
-5. **Music.** Commit the audio files to `public/audio/` (see above) and redeploy.
+5. **Music.** The five tracks in `public/audio/` deploy with the site. Replace them
+   with your own recordings at any time (same file names) and redeploy.
 
 ### 3. After the first deploy
 
@@ -234,7 +237,7 @@ tone for `/audio/*`.
 ## Known limitations
 
 - **Home page:** `/` is a functional placeholder until its design is delivered.
-- **Music:** no audio files are included yet (see *Music files* above). Playback has been tested only with generated tones.
+- **Music:** the included tracks are simple synthesized pieces (piano, bells, music box, pads), not studio recordings. Replace them with your own for a richer sound (see *Music files* above).
 - **Email:** notification emails need `RESEND_API_KEY` and `EMAIL_FROM`. Without them, in-app notifications still work, and emails stay queued (none are sent).
 
 ## Documentation

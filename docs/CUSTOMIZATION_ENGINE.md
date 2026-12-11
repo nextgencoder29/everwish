@@ -146,4 +146,3 @@ disappears from the pickers and new saves can't use it, while existing trees sti
 - Artwork is the interim low-resolution crops from the asset sheet; the editor
   screens use the sheet's components and will be rebuilt from the final designs.
 - Decoration names are descriptive placeholders taken from the sheet ("Red Bauble").
-- No audio files yet: music can be chosen and saved, but doesn't play.

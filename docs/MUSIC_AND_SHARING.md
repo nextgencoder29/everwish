@@ -4,11 +4,25 @@ Interim UI in the asset sheet's style (the sheet's audio row: play circle, track
 name, gold waveform), as for the rest of the public tree page. It will be rebuilt
 to match the player and share screen designs when they arrive.
 
-## Music files: action needed
+## Music files
 
-**No music files are in the project yet.** The player is built around the catalog
-in the database and plays your files as soon as they are in `public/audio/` under
-these exact names (both formats; browsers use OGG where they can, MP3 otherwise):
+Five original tracks are in `public/audio/`. They were composed in code by
+`scripts/compose-music.py`: synthesized piano, bells, music box, pads and soft
+bass, with seeded melodies over common chord progressions. There are no samples,
+recordings or third-party melodies. Each is 1–2 minutes long, loops seamlessly,
+and is levelled to -18 LUFS so the songs play at the same quiet volume. Running the
+script again produces the same files.
+
+| Track | Feel | Length |
+|---|---|---|
+| Everwish Theme | C major, bells over piano arpeggios and pads | 1:31 |
+| Winter Night | A minor, slow bells and pads | 2:00 |
+| Cozy Fireplace | F major, warm piano chords with soft fire crackles | 1:44 |
+| Magical Christmas | D major, music box with a light shaker | 1:14 |
+| Soft Piano Wish | G major, solo piano | 1:53 |
+
+To use your own recordings, replace the files and keep these exact names (both
+formats; browsers use OGG where they can, MP3 otherwise):
 
 | Track | Files |
 |---|---|
@@ -19,7 +33,7 @@ these exact names (both formats; browsers use OGG where they can, MP3 otherwise)
 | Soft Piano Wish | `public/audio/soft_piano_wish.mp3`, `public/audio/soft_piano_wish.ogg` |
 
 Only Everwish's own music goes in the catalog: no third-party copyrighted music.
-No placeholder music is shipped. Until a file exists, the player says
+If a file is missing, the player says
 "Music unavailable: the audio file hasn't been uploaded yet." and skips that track
 when playing a playlist. Optionally fill `music_tracks.duration_sec` so the track
 list shows lengths before a song loads.
@@ -120,7 +134,7 @@ must be the public address of the site (it is also `metadataBase`).
 - Database (`supabase/tests/music_and_sharing.test.sql`): playlists are readable
   and not writable; preference validation; own row only.
 - Browser (`tests/e2e/music-sharing.e2e.test.mjs`), with Chromium's strict
-  autoplay policy and generated test tones in place of the missing music files:
+  autoplay policy and generated test tones (so lengths and missing files can be controlled):
   autoplay blocked then started by a tap, autoplay off (owner / listener),
   play/pause, next/previous, playlists, track selection, loop modes, playing
   through and stopping, volume and mute, remembered settings, missing files
