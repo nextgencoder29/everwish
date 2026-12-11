@@ -15,7 +15,6 @@ import {
   Copy,
   Eye,
   Gift,
-  Image as ImageIcon,
   Lightbulb,
   Loader2,
   Pencil,
@@ -33,6 +32,7 @@ import type { Catalog } from "../../catalog";
 import {
   MAX_STARTER_DECORATIONS,
   STEPS,
+  starterIdsFrom,
   USERNAME_MESSAGES,
   USERNAME_PATTERN,
   usernameFromName,
@@ -45,7 +45,10 @@ import { checkUsername, discardDraft, publishTree, saveDraft } from "../../wizar
 import { TreeCanvas } from "../tree/tree-canvas";
 import { indexCatalog } from "../../engine/catalog-index";
 import { starterConfig } from "../../engine/config";
-import { BackgroundTile, MusicList, OrnamentTile, TreeTile } from "./pickers";
+import { createEditorReducer, initEditor, toConfig } from "../../engine/editor-state";
+import type { TreeConfig } from "../../engine/types";
+import { MusicList, TreeTile } from "./pickers";
+import { WizardDecorate } from "./wizard-decorate";
 import { WizardProgress } from "./wizard-progress";
 
 type Props = {
@@ -88,7 +91,9 @@ export function CreateTreeWizard({ catalog, draft, profile, siteUrl }: Props) {
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [savedKey, setSavedKey] = useState<string | null>(null); // values last confirmed saved
   const [usernameResult, setUsernameResult] = useState<UsernameState | null>(null);
-  const [published, setPublished] = useState<{ slug: string; url: string } | null>(null);
+  const [published, setPublished] = useState<{ slug: string; url: string; customized: boolean } | null>(null);
+  // Step 5's layout (drag, size, layers…), once the owner has decorated; saved with the draft.
+  const [customConfig, setCustomConfig] = useState<TreeConfig | null>(draft?.values.customConfig ?? null);
   const [publishError, setPublishError] = useState<string | null>(null);
   const [publishing, startPublish] = useTransition();
   const [treeTab, setTreeTab] = useState<"classic" | "themed">("classic");
@@ -116,26 +121,47 @@ export function CreateTreeWizard({ catalog, draft, profile, siteUrl }: Props) {
   // ── lookups for the preview ───────────────────────────────────────────────
   const template = catalog.templates.find((t) => t.id === values.templateId);
   const background = catalog.backgrounds.find((b) => b.id === values.backgroundId);
-  const decorations = useMemo(
-    () =>
-      (values.starterDecorations ?? [])
-        .map((id) => catalog.decorations.find((d) => d.id === id))
-        .filter((d): d is NonNullable<typeof d> => Boolean(d)),
-    [values.starterDecorations, catalog.decorations],
-  );
   const music = catalog.music.find((m) => m.id === values.musicTrackId);
 
   // The preview is rendered by the same engine as the published tree, from the
   // config publish_tree will store (starter decorations at the design's slots).
   const index = useMemo(() => indexCatalog(catalog), [catalog]);
-  const previewConfig = starterConfig({
-    template,
-    backgroundId: values.backgroundId,
-    musicTrackId: values.musicTrackId,
-    lightsEnabled: values.lightsEnabled,
-    starterDecorations: values.starterDecorations ?? [],
-    decorations: index.decorations,
-  });
+  const reducer = useMemo(() => createEditorReducer(index), [index]);
+  const previewConfig = useMemo(() => {
+    if (!customConfig) {
+      return starterConfig({
+        template,
+        backgroundId: values.backgroundId,
+        musicTrackId: values.musicTrackId,
+        lightsEnabled: values.lightsEnabled,
+        starterDecorations: values.starterDecorations ?? [],
+        decorations: index.decorations,
+      });
+    }
+    // The decorated layout, kept in step with later changes on steps 3 and 4
+    // (a new tree design re-fits the decorations onto it, as in the editor).
+    let s = initEditor(customConfig);
+    if (template && template.id !== customConfig.templateId) s = reducer(s, { type: "design", templateId: template.id });
+    s = reducer(s, {
+      type: "options",
+      options: { backgroundId: values.backgroundId, musicTrackId: values.musicTrackId, lightsEnabled: values.lightsEnabled },
+    });
+    return toConfig(s.doc);
+  }, [customConfig, template, values.backgroundId, values.musicTrackId, values.lightsEnabled, values.starterDecorations, index, reducer]);
+
+  const onDecorate = useCallback(
+    (config: TreeConfig) => {
+      setCustomConfig(config);
+      const opts = { shouldDirty: true, shouldValidate: true } as const;
+      if (getValues("templateId") !== config.templateId) setValue("templateId", config.templateId, opts);
+      if (getValues("backgroundId") !== config.backgroundId) setValue("backgroundId", config.backgroundId, opts);
+      if (getValues("musicTrackId") !== config.musicTrackId) setValue("musicTrackId", config.musicTrackId, opts);
+      if (getValues("lightsEnabled") !== config.lightsEnabled) setValue("lightsEnabled", config.lightsEnabled, opts);
+      const ids = starterIdsFrom(config);
+      if (JSON.stringify(getValues("starterDecorations")) !== JSON.stringify(ids)) setValue("starterDecorations", ids, opts);
+    },
+    [getValues, setValue],
+  );
   const scene = (
     <TreeCanvas
       config={previewConfig}
@@ -151,7 +177,7 @@ export function CreateTreeWizard({ catalog, draft, profile, siteUrl }: Props) {
       if (published) return;
       setSaveState("saving");
       const v = getValues();
-      const key = JSON.stringify(v);
+      const key = JSON.stringify(v) + JSON.stringify(customConfig);
       const result = await saveDraft({
         step: targetStep,
         requestId,
@@ -162,17 +188,18 @@ export function CreateTreeWizard({ catalog, draft, profile, siteUrl }: Props) {
           username: v.username?.slice(0, 20),
           title: v.title?.slice(0, 40),
           starterDecorations: v.starterDecorations?.slice(0, MAX_STARTER_DECORATIONS),
+          customConfig: customConfig,
         },
       }).catch(() => ({ ok: false }));
       setSaveState(result.ok ? "saved" : "error");
       if (result.ok) setSavedKey(key);
     },
-    [getValues, published, requestId],
+    [getValues, published, requestId, customConfig],
   );
 
   const firstRender = useRef(true);
   // getValues() (not the watched copy) so the key matches what persist() saves.
-  const valuesKey = JSON.stringify(getValues());
+  const valuesKey = JSON.stringify(getValues()) + JSON.stringify(customConfig);
   const unsaved = saveState !== "idle" && saveState !== "error" && savedKey !== valuesKey;
   useEffect(() => {
     if (firstRender.current) {
@@ -259,6 +286,7 @@ export function CreateTreeWizard({ catalog, draft, profile, siteUrl }: Props) {
     setStep(1);
     setSaveState("idle");
     setSavedKey(null);
+    setCustomConfig(null);
   }
 
   function publish() {
@@ -271,7 +299,7 @@ export function CreateTreeWizard({ catalog, draft, profile, siteUrl }: Props) {
         setPublishError("Some details need your attention.");
         return;
       }
-      const result = await publishTree(getValues(), requestId).catch(() => null);
+      const result = await publishTree(getValues(), requestId, previewConfig).catch(() => null);
       if (!result) {
         setPublishError("We couldn't reach the server. Check your connection and try again.");
         return;
@@ -284,7 +312,7 @@ export function CreateTreeWizard({ catalog, draft, profile, siteUrl }: Props) {
         }
         return;
       }
-      setPublished({ slug: result.slug, url: result.url });
+      setPublished({ slug: result.slug, url: result.url, customized: result.customized });
     });
   }
 
@@ -434,34 +462,24 @@ export function CreateTreeWizard({ catalog, draft, profile, siteUrl }: Props) {
         );
       }
 
-      case 5: {
-        const count = values.starterDecorations?.length ?? 0;
+      case 5:
         return (
-          <div className="space-y-5">
-            <Panel icon={<Gift />} title="Decorate" hint={<span data-testid="decoration-count">{count}/{MAX_STARTER_DECORATIONS} selected</span>}>
-              <div role="group" aria-label="Decorations" className="grid grid-cols-4 gap-2 sm:grid-cols-6 xl:grid-cols-8">
-                {catalog.decorations.map((d) => (
-                  <OrnamentTile
-                    key={d.id}
-                    item={d}
-                    disabled={count >= MAX_STARTER_DECORATIONS && !values.starterDecorations.includes(d.id)}
-                    {...register("starterDecorations")}
-                  />
-                ))}
-              </div>
-              {e.starterDecorations ? <p role="alert" className="mt-3 text-sm text-danger">{e.starterDecorations.message}</p> : null}
-            </Panel>
-            <Panel icon={<ImageIcon />} title="Background">
-              <div role="radiogroup" aria-label="Background" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                {catalog.backgrounds.map((b) => (
-                  <BackgroundTile key={b.id} item={b} {...register("backgroundId")} />
-                ))}
-              </div>
-              {e.backgroundId ? <p role="alert" className="mt-3 text-sm text-danger">{e.backgroundId.message}</p> : null}
-            </Panel>
-          </div>
+          <WizardDecorate
+            catalog={catalog}
+            index={index}
+            initialConfig={previewConfig}
+            title={values.title || (values.ownerName ? `${values.ownerName}'s tree` : "")}
+            username={values.username}
+            onChange={onDecorate}
+            footer={
+              e.starterDecorations || e.backgroundId ? (
+                <p role="alert" className="mt-3 text-sm text-danger">
+                  {e.starterDecorations?.message ?? e.backgroundId?.message}
+                </p>
+              ) : null
+            }
+          />
         );
-      }
 
       case 6: {
         const rows: Array<{ label: string; value: string; step: StepId }> = [
@@ -472,7 +490,7 @@ export function CreateTreeWizard({ catalog, draft, profile, siteUrl }: Props) {
           { label: "Lights", value: values.lightsEnabled ? "On" : "Off", step: 4 },
           { label: "Music", value: music?.title ?? "No music", step: 4 },
           { label: "Opening day", value: OPENING_DAY, step: 4 },
-          { label: "Decorations", value: decorations.map((d) => d.name).join(", "), step: 5 },
+          { label: "Decorations", value: decorationSummary(previewConfig, catalog), step: 5 },
           { label: "Background", value: background?.name ?? "", step: 5 },
         ];
         return (
@@ -525,10 +543,10 @@ export function CreateTreeWizard({ catalog, draft, profile, siteUrl }: Props) {
 
   // ── Published ───────────────────────────────────────────────────────────────
   if (published) {
-    return <PublishedView url={published.url} slug={published.slug} title={values.title} scene={scene} />;
+    return <PublishedView url={published.url} slug={published.slug} title={values.title} scene={scene} customized={published.customized} />;
   }
 
-  const showLivePreview = step >= 3 && step <= 5;
+  const showLivePreview = step >= 3 && step <= 4;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -651,7 +669,28 @@ export function CreateTreeWizard({ catalog, draft, profile, siteUrl }: Props) {
   );
 }
 
-function PublishedView({ url, slug, title, scene }: { url: string; slug: string; title: string; scene: React.ReactNode }) {
+/** "3 decorations: Red bauble ×2, Bell" */
+function decorationSummary(config: TreeConfig, catalog: Catalog): string {
+  const counts = new Map<string, number>();
+  for (const d of config.decorations) counts.set(d.decorationId, (counts.get(d.decorationId) ?? 0) + 1);
+  const names = [...counts].map(([id, n]) => `${catalog.decorations.find((d) => d.id === id)?.name ?? id}${n > 1 ? ` ×${n}` : ""}`);
+  const total = config.decorations.length;
+  return total ? `${total} ${total === 1 ? "decoration" : "decorations"}: ${names.join(", ")}` : "None yet";
+}
+
+function PublishedView({
+  url,
+  slug,
+  title,
+  scene,
+  customized,
+}: {
+  url: string;
+  slug: string;
+  title: string;
+  scene: React.ReactNode;
+  customized: boolean;
+}) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -678,6 +717,11 @@ function PublishedView({ url, slug, title, scene }: { url: string; slug: string;
             <div className="mx-auto w-full max-w-[240px]">{scene}</div>
             <div className="space-y-4">
               <p className="text-[17px] text-mist">Share your link so friends can hang their wishes on your tree.</p>
+              {customized ? null : (
+                <p role="alert" className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
+                  Your tree is live, but we couldn&apos;t keep every decoration where you placed it. Open Customize to adjust them.
+                </p>
+              )}
               <div className="flex h-12 items-center gap-2 rounded-xl border border-gold-muted/50 bg-night-850 pr-1.5 pl-4">
                 <input
                   readOnly

@@ -3,7 +3,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { publicEnv } from "@/lib/env";
 import { getSessionUser } from "@/features/auth/dal";
-import { USERNAME_MESSAGES, draftSchema, wizardSchema, type Draft, type WizardValues } from "./wizard-schema";
+import { USERNAME_MESSAGES, draftSchema, starterIdsFrom, wizardSchema, type Draft, type WizardValues } from "./wizard-schema";
+import { treeConfigSchema } from "./engine/config";
+import type { TreeConfig } from "./engine/types";
 import { treePath } from "./urls";
 
 export type UsernameCheck = { username: string; available: boolean; reason: string | null; suggestions: string[] };
@@ -52,7 +54,7 @@ export async function discardDraft(): Promise<void> {
 }
 
 export type PublishResult =
-  | { ok: true; slug: string; url: string }
+  | { ok: true; slug: string; url: string; /** false if the tree went live but step 5's layout couldn't be stored */ customized: boolean }
   | { ok: false; code: string; message: string; step?: number };
 
 const PUBLISH_ERRORS: Record<string, { message: string; step?: number }> = {
@@ -67,12 +69,20 @@ const PUBLISH_ERRORS: Record<string, { message: string; step?: number }> = {
   REGISTERED_ACCOUNT_REQUIRED: { message: "Please sign in to publish your tree." },
 };
 
-/** Validates everything again on the server, then creates the tree atomically. */
-export async function publishTree(values: WizardValues, requestId: string): Promise<PublishResult> {
+/**
+ * Validates everything again on the server, then creates the tree atomically.
+ * With step 5's layout, it is then stored as the tree's customization (the
+ * database checks every placement again), exactly as the editor saves it.
+ */
+export async function publishTree(values: WizardValues, requestId: string, layout?: TreeConfig | null): Promise<PublishResult> {
   const parsed = wizardSchema.safeParse(values);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     return { ok: false, code: "VALIDATION", message: issue.message };
+  }
+  const config = layout == null ? null : treeConfigSchema.safeParse(layout);
+  if (config && !config.success) {
+    return { ok: false, code: "VALIDATION", message: "Some decorations couldn't be read. Check step 5 and try again.", step: 5 };
   }
   if (!draftSchema.shape.requestId.safeParse(requestId).success) {
     return { ok: false, code: "VALIDATION", message: "Please reload the page and try again." };
@@ -92,7 +102,7 @@ export async function publishTree(values: WizardValues, requestId: string): Prom
       // SQL accepts null (= no music); the generated arg type is just not marked nullable.
       p_music_track_id: v.musicTrackId as string,
       p_lights_enabled: v.lightsEnabled,
-      p_starter_decorations: v.starterDecorations,
+      p_starter_decorations: config ? starterIdsFrom(config.data) : v.starterDecorations,
     })
     .single();
 
@@ -101,5 +111,13 @@ export async function publishTree(values: WizardValues, requestId: string): Prom
     const known = PUBLISH_ERRORS[code];
     return { ok: false, code, message: known?.message ?? "We couldn't publish your tree. Please try again.", step: known?.step };
   }
-  return { ok: true, slug: data.slug, url: `${publicEnv.NEXT_PUBLIC_SITE_URL}${treePath(v.username.trim().toLowerCase(), data.slug)}` };
+  const url = `${publicEnv.NEXT_PUBLIC_SITE_URL}${treePath(v.username.trim().toLowerCase(), data.slug)}`;
+  if (!config) return { ok: true, slug: data.slug, url, customized: true };
+
+  // Store the full layout over the starter one (same checks as the editor's Save).
+  const { data: current } = await supabase.rpc("get_tree_customization", { p_slug: data.slug }).single();
+  const saved = current
+    ? await supabase.rpc("save_tree_customization", { p_slug: data.slug, p_expected_version: current.version, p_config: config.data }).single()
+    : null;
+  return { ok: true, slug: data.slug, url, customized: Boolean(saved && !saved.error && saved.data) };
 }

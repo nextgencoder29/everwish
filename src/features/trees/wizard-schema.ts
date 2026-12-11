@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { treeConfigSchema } from "./engine/config";
 
 /**
  * Tree creation wizard: one schema, validated step by step on the client
@@ -28,7 +29,7 @@ export const wizardSchema = z.object({
   // Step 5 · decorations & background
   starterDecorations: z
     .array(z.string().min(1))
-    .min(1, "Pick at least one decoration")
+    .min(1, "Add at least one decoration")
     .max(MAX_STARTER_DECORATIONS, `Pick up to ${MAX_STARTER_DECORATIONS} decorations`),
   backgroundId: z.string().min(1, "Choose a background"),
 });
@@ -62,9 +63,16 @@ export const draftSchema = z.object({
     backgroundId: z.string().max(40).optional(),
     musicTrackId: z.string().max(40).nullable().optional(),
     starterDecorations: z.array(z.string().max(40)).max(MAX_STARTER_DECORATIONS).optional(),
+    // Step 5's full layout (positions, sizes, layers, lights, snow), once the owner has decorated
+    customConfig: treeConfigSchema.nullable().optional(),
   }),
 });
 export type Draft = z.infer<typeof draftSchema>;
+
+/** The starter list publish_tree takes as a fallback: the layout's decorations, each once, at most 8. */
+export function starterIdsFrom(config: { decorations: { decorationId: string }[] }): string[] {
+  return [...new Set(config.decorations.map((d) => d.decorationId))].slice(0, MAX_STARTER_DECORATIONS);
+}
 
 /** Username suggestions derived from a name ("Ana López" → "ana_lopez"). */
 export function usernameFromName(name: string): string {

@@ -18,7 +18,7 @@ Entry points: "Create Tree" on the home page (signed in) and on `/me`.
 | 2 | Username | `@username` (prefilled from your name) | 3–20 chars `a-z 0-9 _`, not starting/ending with `_`; not reserved; **live availability check** (debounced) with suggestions when taken |
 | 3 | Tree design | 23 templates in two tabs (Trees · Themed styles) | one required |
 | 4 | Customize | Title (defaults to "{name}'s tree"), Lights on/off, Music (with play preview, or No music); a fixed "Opening day: Christmas Day, 25 December" (no date to pick) | title 1–40 |
-| 5 | Decorate | 1–8 starter ornaments, background | ≥1 ornament (max 8, further tiles disable); one background |
+| 5 | Decorate | The customization workspace (same component as the editor, `CustomizeWorkspace`): add up to 40 decorations, drag, resize, rotate, in front / behind the tree, stacking order; tree design, background, lights, snow and music tabs; undo/redo | ≥1 decoration; one background |
 | 6 | Preview | Full scene + summary; each row has an edit (pencil) button that jumps to its step | — |
 | 7 | Publish | Publishes, then shows the unique link with Copy / Share / Open my tree / My Trees | full re-validation client- and server-side |
 
@@ -40,6 +40,9 @@ Entry points: "Create Tree" on the home page (signed in) and on `/me`.
 2. Checks the 10-tree limit, the template/background/music/decoration IDs.
 3. Saves the username + display name, creates the tree with a **random 8-character slug** (no look-alike characters),
    saves the customization (background, music, lights, starter decorations) and deletes the draft.
+   The wizard then stores step 5's full layout with `save_tree_customization` (version 2), the
+   same call and checks as the editor's Save. If that save fails the tree is still live with the
+   starter layout, and the success screen says so.
 
 The public link is **`{NEXT_PUBLIC_SITE_URL}/tree/{username}/{slug}`** (see [PUBLIC_TREE_PAGE.md](PUBLIC_TREE_PAGE.md)).
 The page renders the saved configuration for anyone (no account needed). The older short form `/t/{slug}` keeps
@@ -70,7 +73,8 @@ returns the user to step 2).
 
 - `profiles.username`: unique, format-checked, reserved names blocked (`is_reserved_username`).
 - `tree_drafts`: `user_id` PK, `step` 1–7, `data` jsonb ≤ 16 KB. RLS: a registered user manages only their own draft.
-- Starter decorations (≤ 8) are placed as rows in `tree_decorations` when the tree is published: ornaments on the design's default slots, one topper on its tip. (The original `starter_decorations` column was replaced by placements in migration `…1200`.)
+- The step 5 layout is kept in the draft as `values.customConfig` (validated with `treeConfigSchema`), so a reload or "Save & exit" restores every placement. Going back to steps 3 or 4 keeps it in step (a new tree design re-fits the decorations, as in the editor).
+- Starter decorations (≤ 8, each decoration of the layout once) are still sent to `publish_tree` as a fallback and placed as rows in `tree_decorations` when the tree is published: ornaments on the design's default slots, one topper on its tip. (The original `starter_decorations` column was replaced by placements in migration `…1200`.)
 - `trees.creation_request_id`: unique per owner (idempotent publishing).
 - `check_username(text)` and `publish_tree(...)`: signed-in users only (anon execute revoked).
 - `get_public_tree` now also returns `owner_username` and the tree's full `config` (see the customization engine doc).

@@ -42,7 +42,7 @@ const setUsername = (id, username) => rest(`/rest/v1/profiles?id=eq.${id}`, { me
 const treesOf = (id) => rest(`/rest/v1/trees?owner_id=eq.${id}&select=*`);
 const customizationOf = (treeId) => rest(`/rest/v1/tree_customizations?tree_id=eq.${treeId}&select=*`);
 const placementsOf = (treeId) =>
-  rest(`/rest/v1/tree_decorations?tree_id=eq.${treeId}&select=decoration_id,x,y,layer,z&order=z.asc`);
+  rest(`/rest/v1/tree_decorations?tree_id=eq.${treeId}&select=decoration_id,x,y,scale,layer,z&order=z.asc`);
 const draftOf = (id) => rest(`/rest/v1/tree_drafts?user_id=eq.${id}&select=step,data`);
 const profileOf = (id) => rest(`/rest/v1/profiles?id=eq.${id}&select=username,display_name`);
 
@@ -174,26 +174,9 @@ describe("tree creation wizard", () => {
     await atStep(page, "Tree design");
     assert.ok(await page.getByRole("radio", { name: "Golden Luxe" }).isChecked());
     await next(page);
-    await next(page);
-
-    // ── Step 5: decorations + background ──────────────────────────────────
-    await atStep(page, "Decorate");
-    const ornaments = page.getByRole("group", { name: "Decorations" }).getByRole("checkbox");
-    for (let i = 0; i < 9; i++) {
-      const box = ornaments.nth(i);
-      if (await box.isDisabled()) break;
-      await box.check({ force: true });
-    }
-    assert.equal(await page.getByTestId("decoration-count").textContent(), "8/8 selected", "capped at 8");
-    assert.ok(await ornaments.nth(8).isDisabled());
-    for (let i = 3; i < 8; i++) await ornaments.nth(i).uncheck({ force: true });
-    const chosen = await Promise.all([0, 1, 2].map((i) => ornaments.nth(i).getAttribute("value")));
-    const backgrounds = page.getByRole("radiogroup", { name: "Background" }).getByRole("radio");
-    await backgrounds.nth(2).check({ force: true });
-    const backgroundId = await backgrounds.nth(2).getAttribute("value");
-    assert.equal(await page.getByTestId("scene-ornament").first().isVisible(), true);
 
     // Preview modal (mobile-sized viewport shows the button)
+    await atStep(page, "Customize");
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole("button", { name: "Preview", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Tree preview" });
@@ -201,7 +184,46 @@ describe("tree creation wizard", () => {
     await shot(page, "5-preview-modal-mobile");
     await dialog.getByRole("button", { name: "Close preview" }).click();
     await page.setViewportSize({ width: 1280, height: 900 });
+    await next(page);
+
+    // ── Step 5: decorate with the same workspace as the editor ────────────
+    await atStep(page, "Decorate");
+    await next(page);
+    await page.getByRole("alert").filter({ hasText: "Add at least one decoration" }).waitFor();
+    await atStep(page, "Decorate"); // nothing placed yet: stays here
+    const placed = page.getByTestId("editable-ornament");
+    for (const i of [0, 1, 2]) await page.getByRole("button", { name: /^Add / }).nth(i).click();
+    assert.equal(await placed.count(), 3);
+    assert.equal(await page.getByTestId("decoration-total").textContent(), "3/40");
+    const chosen = await placed.evaluateAll((els) => els.map((e) => e.dataset.decoration));
+    // Select the first one: move it, make it bigger, hang it behind the tree
+    const first = placed.first();
+    await first.click();
+    await page.getByTestId("inspector-size").waitFor();
+    const before = await first.evaluate((e) => e.style.left);
+    for (let i = 0; i < 3; i++) await first.press("ArrowRight");
+    await first.press("+");
+    await first.press("+");
+    assert.notEqual(await first.evaluate((e) => e.style.left), before, "nudged");
+    const size = await page.getByTestId("inspector-size").textContent();
+    await page.getByRole("button", { name: "Behind tree" }).click();
+    assert.equal(await page.locator('[data-testid="editable-ornament"][data-layer="back"]').count(), 1);
+    // Background from its tab
+    await page.getByRole("tab", { name: "Background" }).click();
+    const backgrounds = page.getByRole("radiogroup", { name: "Background" }).getByRole("radio");
+    await backgrounds.nth(2).check({ force: true });
+    const backgroundId = await backgrounds.nth(2).getAttribute("value");
     await shot(page, "5-decorate");
+
+    // The layout is saved with the draft: a reload brings it back exactly
+    await waitForSaved(page);
+    const [withLayout] = await draftOf(owner.id);
+    assert.equal(withLayout.data.values.customConfig.decorations.length, 3, "the draft holds the layout");
+    await page.reload();
+    await page.getByText("Welcome back! We restored your saved progress.").waitFor();
+    await atStep(page, "Decorate");
+    assert.equal(await placed.count(), 3);
+    assert.equal(await page.locator('[data-testid="editable-ornament"][data-layer="back"]').count(), 1);
     await next(page);
 
     // ── Step 6: preview & edit links ───────────────────────────────────────
@@ -210,6 +232,7 @@ describe("tree creation wizard", () => {
     assert.equal(await page.getByTestId("summary-Tree design").textContent(), "Golden Luxe");
     assert.equal(await page.getByTestId("summary-Music").textContent(), "No music");
     assert.equal(await page.getByTestId("summary-Lights").textContent(), "On");
+    assert.match(await page.getByTestId("summary-Decorations").textContent(), /^3 decorations: /);
     await shot(page, "6-preview");
     await page.getByRole("button", { name: "Edit title" }).click();
     await atStep(page, "Customize");
@@ -240,10 +263,12 @@ describe("tree creation wizard", () => {
     assert.equal(custom.background_id, backgroundId);
     assert.equal(custom.music_track_id, null);
     assert.equal(custom.lights_enabled, true);
-    assert.equal(custom.version, 1);
+    assert.equal(custom.version, 2, "published, then step 5's layout stored as the first edit");
     const placements = await placementsOf(tree.id);
-    assert.deepEqual(placements.map((p) => p.decoration_id), chosen, "starter decorations hung on the tree");
-    assert.ok(placements.every((p) => p.layer === "front"));
+    assert.deepEqual(placements.map((p) => p.decoration_id).sort(), [...chosen].sort(), "the decorations placed in step 5");
+    const behind = placements.filter((p) => p.layer === "back");
+    assert.equal(behind.length, 1, "the one hung behind the tree stays behind");
+    assert.equal(`${Math.round(behind[0].scale * 100)}%`, size, "at the size chosen in step 5");
     const [profile] = await profileOf(owner.id);
     assert.equal(profile.username, mine);
     assert.equal(profile.display_name, "Holly Winter");
@@ -258,7 +283,7 @@ describe("tree creation wizard", () => {
     const config = gp.getByTestId("tree-config");
     assert.equal(await config.getAttribute("data-template"), "golden-luxe");
     assert.equal(await config.getAttribute("data-background"), backgroundId);
-    assert.equal(await config.getAttribute("data-decorations"), chosen.join(","));
+    assert.deepEqual((await config.getAttribute("data-decorations")).split(",").sort(), [...chosen].sort());
     assert.equal(await gp.getByTestId("scene-ornament").count(), 3);
     assert.ok(await gp.getByText(`by @${mine}`).isVisible());
     assert.equal(await gp.getByTestId("owner-badge").count(), 0);
@@ -305,7 +330,7 @@ describe("tree creation wizard", () => {
     await page.getByRole("radio", { name: "Snowy Pine" }).check({ force: true });
     await next(page);
     await next(page);
-    await page.getByRole("group", { name: "Decorations" }).getByRole("checkbox").first().check({ force: true });
+    await page.getByRole("button", { name: /^Add / }).first().click();
     await next(page);
     await next(page);
     await setUsername(thief.id, handle); // someone grabs it meanwhile

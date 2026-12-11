@@ -3,6 +3,7 @@ import {
   STEPS,
   USERNAME_PATTERN,
   draftSchema,
+  starterIdsFrom,
   usernameFromName,
   wizardSchema,
   type WizardValues,
@@ -96,5 +97,41 @@ describe("helpers", () => {
     const u = usernameFromName(name);
     if (expected) expect(u).toBe(expected);
     if (u.length >= 3) expect(USERNAME_PATTERN.test(u)).toBe(true);
+  });
+});
+
+describe("step 5's decorated layout", () => {
+  const layout = {
+    templateId: "snowy-pine",
+    backgroundId: "snowy-cabin-night",
+    musicTrackId: null,
+    lightsEnabled: true,
+    lightStyle: "warm" as const,
+    snowfall: true,
+    decorations: [
+      { decorationId: "bauble-red", x: 40, y: 50, scale: 1.2, rotation: 10, layer: "back" as const, z: 0 },
+      { decorationId: "bauble-red", x: 60, y: 55, scale: 1, rotation: 0, layer: "front" as const, z: 0 },
+      { decorationId: "star-gold", x: 50, y: 7, scale: 1, rotation: 0, layer: "front" as const, z: 1 },
+    ],
+  };
+  const draft = { step: 5, requestId: "6f1c2b3a-4d5e-4f60-8a1b-2c3d4e5f6a7b", values: { ownerName: "Holly" } };
+
+  it("is kept with the draft, and checked like the editor's saves", () => {
+    expect(draftSchema.safeParse({ ...draft, values: { ...draft.values, customConfig: layout } }).success).toBe(true);
+    expect(draftSchema.safeParse({ ...draft, values: { ...draft.values, customConfig: null } }).success).toBe(true);
+    const offStage = { ...layout, decorations: [{ ...layout.decorations[0], x: 140 }] };
+    expect(draftSchema.safeParse({ ...draft, values: { ...draft.values, customConfig: offStage } }).success).toBe(false);
+  });
+
+  it("gives publish_tree each decoration once, at most 8, as its fallback list", () => {
+    expect(starterIdsFrom(layout)).toEqual(["bauble-red", "star-gold"]);
+    const many = { decorations: Array.from({ length: 12 }, (_, i) => ({ decorationId: `d${i}` })) };
+    expect(starterIdsFrom(many)).toHaveLength(8);
+  });
+
+  it("asks for at least one decoration", () => {
+    const r = wizardSchema.safeParse({ ...valid, starterDecorations: [] });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0].message).toBe("Add at least one decoration");
   });
 });

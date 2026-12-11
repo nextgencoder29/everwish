@@ -202,8 +202,8 @@ describe("Everwish, start to finish", () => {
     await wizardNext(page);
 
     await atStep(page, "Decorate");
-    const ornaments = page.getByRole("group", { name: "Decorations" }).getByRole("checkbox");
-    for (const i of [0, 1, 2]) await ornaments.nth(i).check({ force: true });
+    for (const i of [0, 1, 2]) await page.getByRole("button", { name: /^Add / }).nth(i).click();
+    assert.equal(await page.getByTestId("editable-ornament").count(), 3);
     await wizardNext(page);
 
     await atStep(page, "Preview");
