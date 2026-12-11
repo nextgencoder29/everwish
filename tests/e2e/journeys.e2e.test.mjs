@@ -161,8 +161,12 @@ describe("Everwish, start to finish", () => {
     const { page } = owner;
     await page.getByRole("button", { name: "Sign out" }).click();
     await page.waitForURL(`${BASE}/`);
-    await page.goto(`${BASE}/create`);
+    // The home page's big tree card is itself the way in to making a tree
+    assert.equal(await page.getByText("Every wish makes this tree more magical").count(), 1);
+    await page.getByTestId("hero-create").click();
+    await page.waitForURL(/\/sign-in/);
     assert.equal(path(page), "/sign-in", "signed out: owner pages ask to sign in");
+    assert.equal(new URL(page.url()).searchParams.get("next"), "/create");
 
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password").fill("wrong-password-1");

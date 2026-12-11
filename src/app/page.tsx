@@ -58,7 +58,12 @@ export default function HomePage() {
 function HeroCard() {
   return (
     <div className="relative mx-auto w-full max-w-md">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[36px] bg-[radial-gradient(120%_90%_at_30%_10%,#e0353f,#c8202c_45%,#9e1621)] shadow-[0_30px_60px_-20px_rgb(158_22_33/0.55)]">
+      <Link
+        href="/create"
+        aria-label="Create your tree"
+        data-testid="hero-create"
+        className="group relative block aspect-[4/5] overflow-hidden rounded-[36px] bg-[radial-gradient(120%_90%_at_30%_10%,#e0353f,#c8202c_45%,#9e1621)] shadow-[0_30px_60px_-20px_rgb(158_22_33/0.55)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_38px_70px_-20px_rgb(158_22_33/0.6)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold-300/40 active:translate-y-0 active:scale-[0.99]"
+      >
         <p className="eyebrow absolute top-6 left-7 text-white/70">Dec 25</p>
         <span aria-hidden className="absolute top-1/2 right-7 size-3 rounded-full bg-[#f2c55c] shadow-[0_0_12px_rgb(242_197_92/0.8)]" />
         <div className="absolute inset-x-[12%] top-[12%] bottom-[8%]">
@@ -68,11 +73,11 @@ function HeroCard() {
             fill
             priority
             sizes="(min-width: 1024px) 420px, 80vw"
-            className="object-contain object-bottom drop-shadow-[0_20px_30px_rgb(0_0_0/0.35)]"
+            className="object-contain object-bottom drop-shadow-[0_20px_30px_rgb(0_0_0/0.35)] transition duration-500 group-hover:scale-[1.03]"
           />
         </div>
-      </div>
-      <p className="eyebrow mt-4 text-center text-fog">Tap “Create your tree” to begin</p>
+      </Link>
+      <p className="eyebrow mt-4 text-center text-fog">Every wish makes this tree more magical</p>
     </div>
   );
 }
