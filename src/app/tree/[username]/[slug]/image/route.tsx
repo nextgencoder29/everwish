@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
 import { qrSvg } from "@/features/sharing/qr";
 import { shareFileName } from "@/features/sharing/share-text";
-import { assetDataUrl, Backdrop, loadSceneImages, SCENE_ASPECT, shareFonts, TreeScene } from "@/features/sharing/tree-image";
+import { Backdrop, INK, loadSceneImages, SCENE_ASPECT, ShareBrand, shareFonts, TreeScene } from "@/features/sharing/tree-image";
 import { getCatalog } from "@/features/trees/catalog";
 import { indexCatalog } from "@/features/trees/engine/catalog-index";
 import { getPublicTree, resolveTree } from "@/features/trees/public-tree";
@@ -31,16 +31,14 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/tree/
   const catalog = indexCatalog(await getCatalog(true));
   const url = `${publicEnv.NEXT_PUBLIC_SITE_URL}${treePath(found.username, found.slug)}`;
   const displayUrl = url.replace(/^https?:\/\//, "");
-  const [images, logo, fonts] = await Promise.all([
-    loadSceneImages(tree.config, catalog),
-    assetDataUrl("/assets/brand/logo-horizontal.png"),
-    shareFonts(),
-  ]);
+  const [images, fonts] = await Promise.all([loadSceneImages(tree.config, catalog), shareFonts()]);
   const scene = (width: number) => (
     <TreeScene config={tree.config} catalog={catalog} images={images} title={tree.title} username={found.username} width={width} />
   );
   const wishes = `${tree.wishCount.toLocaleString("en-US")} ${tree.wishCount === 1 ? "wish" : "wishes"}`;
   const { width, height } = FORMATS[format];
+
+  const eyebrow = { display: "flex", fontFamily: "DM Mono", letterSpacing: 3, textTransform: "uppercase", color: INK.fog } as const;
 
   let body;
   if (format === "og") {
@@ -50,20 +48,17 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/tree/
         <div style={{ display: "flex", width: "100%", height: "100%", alignItems: "center", padding: "30px 64px 30px 72px", gap: 64 }}>
           {scene(sceneW)}
           <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
-            {logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={logo} alt="" width={226} height={48} style={{ width: 226, height: 48, objectFit: "contain", objectPosition: "left" }} />
-            ) : null}
-            <div style={{ display: "flex", marginTop: 40, fontSize: 26, letterSpacing: 2, color: "#f2d27c", textTransform: "uppercase" }}>A wish tree for</div>
-            <div style={{ display: "flex", fontSize: 64, fontWeight: 700, lineHeight: 1.05 }}>{tree.ownerName}</div>
-            <div style={{ display: "flex", marginTop: 14, fontSize: 34, color: "#c9cbd0", lineHeight: 1.2 }}>{tree.title}</div>
-            <div style={{ display: "flex", marginTop: 36, alignItems: "center", gap: 14 }}>
-              <div style={{ display: "flex", padding: "10px 26px", borderRadius: 999, fontSize: 28, fontWeight: 600, color: "#1f1606", backgroundImage: "linear-gradient(180deg, #f9e192, #f8b74e)" }}>
-                Leave a wish
+            <ShareBrand size={50} />
+            <div style={{ ...eyebrow, marginTop: 44, fontSize: 22 }}>A wish tree for</div>
+            <div style={{ display: "flex", marginTop: 6, fontSize: 68, fontWeight: 700, letterSpacing: -1.5, lineHeight: 1.05 }}>{tree.ownerName}</div>
+            <div style={{ display: "flex", marginTop: 12, fontSize: 32, color: INK.mist, lineHeight: 1.2 }}>{tree.title}</div>
+            <div style={{ display: "flex", marginTop: 36, alignItems: "center", gap: 20 }}>
+              <div style={{ display: "flex", padding: "14px 32px", borderRadius: 999, fontSize: 28, fontWeight: 600, color: "#ffffff", background: INK.red, boxShadow: "0 10px 24px -6px rgba(200,32,44,0.45)" }}>
+                Leave a wish →
               </div>
-              <div style={{ display: "flex", fontSize: 26, color: "#f2d27c" }}>{wishes}</div>
+              <div style={{ ...eyebrow, fontSize: 22, color: INK.red }}>{wishes}</div>
             </div>
-            <div style={{ display: "flex", marginTop: 30, fontSize: 22, color: "#8b9099" }}>{displayUrl}</div>
+            <div style={{ ...eyebrow, marginTop: 32, fontSize: 18, letterSpacing: 0.5, textTransform: "none" }}>{displayUrl}</div>
           </div>
         </div>
       </Backdrop>
@@ -73,20 +68,17 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/tree/
     const sceneW = 580;
     body = (
       <Backdrop width={width} height={height}>
-        <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", alignItems: "center", padding: "44px 70px 48px" }}>
-          {logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logo} alt="" width={226} height={48} style={{ width: 226, height: 48, objectFit: "contain" }} />
-          ) : null}
-          <div style={{ display: "flex", marginTop: 26 }}>{scene(sceneW)}</div>
-          <div style={{ display: "flex", width: "100%", marginTop: 34, alignItems: "center", gap: 30, padding: 22, borderRadius: 28, border: "2px solid #1d2733", background: "rgba(2,11,20,0.9)" }}>
+        <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", alignItems: "center", padding: "40px 70px 46px" }}>
+          <ShareBrand size={50} />
+          <div style={{ display: "flex", marginTop: 24 }}>{scene(sceneW)}</div>
+          <div style={{ display: "flex", width: "100%", marginTop: 32, alignItems: "center", gap: 30, padding: 22, borderRadius: 32, border: `2px solid ${INK.line}`, background: "#ffffff", boxShadow: "0 16px 36px -18px rgba(60,30,20,0.35)" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={qr} alt="" width={168} height={168} style={{ width: 168, height: 168, borderRadius: 14 }} />
+            <img src={qr} alt="" width={168} height={168} style={{ width: 168, height: 168, borderRadius: 16 }} />
             <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
-              <div style={{ display: "flex", fontSize: 24, letterSpacing: 2, color: "#f2d27c", textTransform: "uppercase" }}>Scan to leave a wish</div>
-              <div style={{ display: "flex", fontSize: 46, fontWeight: 700, lineHeight: 1.1 }}>{tree.ownerName}</div>
-              <div style={{ display: "flex", marginTop: 6, fontSize: 26, color: "#c9cbd0" }}>{wishes} so far</div>
-              <div style={{ display: "flex", marginTop: 10, fontSize: 22, color: "#8b9099" }}>{displayUrl}</div>
+              <div style={{ ...eyebrow, fontSize: 20, color: INK.red }}>Scan to leave a wish</div>
+              <div style={{ display: "flex", marginTop: 4, fontSize: 48, fontWeight: 700, letterSpacing: -1, lineHeight: 1.1 }}>{tree.ownerName}</div>
+              <div style={{ display: "flex", marginTop: 6, fontSize: 26, color: INK.mist }}>{wishes} so far</div>
+              <div style={{ ...eyebrow, marginTop: 10, fontSize: 18, letterSpacing: 0.5, textTransform: "none" }}>{displayUrl}</div>
             </div>
           </div>
         </div>

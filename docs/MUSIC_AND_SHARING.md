@@ -139,7 +139,7 @@ Everything shares the tree's canonical, unique URL: `/tree/{username}/{tree}`.
 
 The picture is drawn from the tree's saved configuration with the same layout
 rules as the page (`src/features/sharing/tree-image.tsx`, rendered by `next/og`),
-using only the tree's own artwork and the vendored Barlow Semi Condensed font
+using only the tree's own artwork and the vendored Outfit and DM Mono fonts (`assets/fonts`, SIL OFL)
 (`assets/fonts/`, SIL Open Font License). It shows only public information.
 Unknown trees answer 404. Cached for 5 minutes in browsers, 10 minutes on a CDN.
 

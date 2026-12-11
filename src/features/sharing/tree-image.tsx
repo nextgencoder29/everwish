@@ -37,19 +37,42 @@ export function assetDataUrl(publicPath: string): Promise<string | null> {
   return hit;
 }
 
-let fonts: Promise<Array<{ name: string; data: Buffer; weight: 400 | 600 | 700; style: "normal" }>> | null = null;
+type ShareFont = { name: string; data: Buffer; weight: 400 | 600 | 700; style: "normal" };
+let fonts: Promise<ShareFont[]> | null = null;
 
-/** Barlow Semi Condensed (the app's typeface, SIL Open Font License), vendored as woff for next/og. */
+/** Outfit and DM Mono (the app's typefaces, SIL Open Font License), vendored as woff for next/og. */
 export function shareFonts() {
-  fonts ??= Promise.all(
-    ([400, 600, 700] as const).map(async (weight) => ({
-      name: "Barlow Semi Condensed",
-      data: await readFile(path.join(FONT_DIR, `barlow-semi-condensed-latin-${weight}-normal.woff`)),
-      weight,
-      style: "normal" as const,
-    })),
-  );
+  const load = (name: string, file: string, weight: ShareFont["weight"]) =>
+    readFile(path.join(FONT_DIR, file)).then((data) => ({ name, data, weight, style: "normal" as const }));
+  fonts ??= Promise.all([
+    load("Outfit", "outfit-latin-400-normal.woff", 400),
+    load("Outfit", "outfit-latin-600-normal.woff", 600),
+    load("Outfit", "outfit-latin-700-normal.woff", 700),
+    load("DM Mono", "dm-mono-latin-400-normal.woff", 400),
+  ]);
   return fonts;
+}
+
+/** The template's palette, for the share images. */
+export const INK = { text: "#1f1714", mist: "#5d514a", fog: "#8d8178", red: "#d22a35", line: "#e8dccb", holly: "#1f6b4e", cream: "#f6f0e6" } as const;
+
+const TREE_PINE =
+  "m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7z";
+
+/** The Everwish mark: holly-green round badge with a white tree, then the name (as BrandMark in the app). */
+export function ShareBrand({ size = 46 }: { size?: number }) {
+  const icon = Math.round(size * 0.56);
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: size * 0.3 }}>
+      <div style={{ display: "flex", width: size, height: size, borderRadius: size, alignItems: "center", justifyContent: "center", background: INK.holly, boxShadow: "0 6px 14px -4px rgba(31,107,78,0.55)" }}>
+        <svg width={icon} height={icon} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+          <path d={TREE_PINE} />
+          <path d="M12 22v-3" />
+        </svg>
+      </div>
+      <div style={{ display: "flex", fontSize: size * 0.62, fontWeight: 600, letterSpacing: -0.5, color: INK.text }}>Everwish</div>
+    </div>
+  );
 }
 
 export type SceneImages = {
@@ -138,23 +161,23 @@ export function TreeScene({
         width,
         height,
         overflow: "hidden",
-        borderRadius: 24 * unit,
-        background: "#020b14",
-        border: `${Math.max(1, unit)}px solid #1d2733`,
+        borderRadius: 28 * unit,
+        background: "#14121a",
+        boxShadow: "0 18px 40px -14px rgba(60,30,20,0.35)",
       }}
     >
       {images.background ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={images.background} alt="" width={width} height={height} style={{ position: "absolute", inset: 0, width, height, objectFit: "cover" }} />
       ) : null}
-      <div style={{ position: "absolute", left: 0, top: 0, width, height: height / 3, display: "flex", backgroundImage: "linear-gradient(to bottom, rgba(0,7,15,0.8), rgba(0,7,15,0))" }} />
-      <div style={{ position: "absolute", left: 0, bottom: 0, width, height: height / 4, display: "flex", backgroundImage: "linear-gradient(to top, rgba(0,7,15,0.7), rgba(0,7,15,0))" }} />
+      <div style={{ position: "absolute", left: 0, top: 0, width, height: height / 3, display: "flex", backgroundImage: "linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0))" }} />
+      <div style={{ position: "absolute", left: 0, bottom: 0, width, height: height / 4, display: "flex", backgroundImage: "linear-gradient(to top, rgba(0,0,0,0.45), rgba(0,0,0,0))" }} />
 
       <div style={{ position: "absolute", left: 0, top: 32 * unit, width, display: "flex", flexDirection: "column", alignItems: "center", padding: `0 ${20 * unit}px` }}>
         <div style={{ display: "flex", fontSize: 30 * unit, fontWeight: 600, color: "#fdfdfe", textAlign: "center", lineHeight: 1.15, textShadow: "0 2px 6px rgba(0,0,0,0.6)" }}>
           {title || "Your tree"}
         </div>
-        {username ? <div style={{ display: "flex", marginTop: 4 * unit, fontSize: 14 * unit, color: "#c9cbd0" }}>by @{username}</div> : null}
+        {username ? <div style={{ display: "flex", marginTop: 4 * unit, fontSize: 14 * unit, color: "rgba(255,255,255,0.8)" }}>by @{username}</div> : null}
       </div>
 
       <div style={{ position: "absolute", left: stageLeft, top: stageTop, width: stageW, height: stageH, display: "flex" }}>
@@ -189,7 +212,7 @@ export function TreeScene({
   );
 }
 
-/** Night backdrop with the sheet's soft gold glow, used behind both image formats. */
+/** Cream backdrop with a soft red glow (the app's red-and-cream template), behind both image formats. */
 export function Backdrop({ width, height, children }: { width: number; height: number; children: ReactNode }) {
   return (
     <div
@@ -197,10 +220,10 @@ export function Backdrop({ width, height, children }: { width: number; height: n
         width,
         height,
         display: "flex",
-        fontFamily: "Barlow Semi Condensed",
-        color: "#fdfdfe",
-        background: "#00070f",
-        backgroundImage: "radial-gradient(circle at 30% 20%, rgba(248,183,78,0.16), rgba(0,7,15,0) 55%), radial-gradient(circle at 80% 90%, rgba(126,199,255,0.08), rgba(0,7,15,0) 50%)",
+        fontFamily: "Outfit",
+        color: INK.text,
+        background: INK.cream,
+        backgroundImage: "radial-gradient(circle at 18% 12%, rgba(210,42,53,0.10), rgba(246,240,230,0) 50%), radial-gradient(circle at 85% 95%, rgba(31,107,78,0.08), rgba(246,240,230,0) 45%)",
       }}
     >
       {children}
