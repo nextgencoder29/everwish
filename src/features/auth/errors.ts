@@ -16,6 +16,13 @@ const MESSAGES: Record<string, string> = {
   signup_disabled: "New sign-ups are currently closed.",
 };
 
+// An email link opened in a different browser from the one that asked for it.
+const OTHER_BROWSER =
+  "Please open this link in the same browser you used to sign up or ask for it. If you were confirming your email, it's confirmed: you can sign in now.";
+for (const code of ["pkce_code_verifier_not_found", "bad_code_verifier", "flow_state_not_found", "flow_state_expired", "exchange_failed"]) {
+  MESSAGES[code] = OTHER_BROWSER;
+}
+
 export const GENERIC_AUTH_ERROR = "Something went wrong. Please try again.";
 
 export function authErrorMessage(error: { code?: string | null; message?: string } | null | undefined): string {

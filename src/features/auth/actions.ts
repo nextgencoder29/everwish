@@ -27,6 +27,9 @@ function invalid(issues: { path: PropertyKey[]; message: string }[]): ActionResu
   return { ok: false, error: "Please check the highlighted fields.", fieldErrors };
 }
 
+/** Where email links return to: /auth/callback?next=…, which signs the person in and moves on. */
+const emailReturnUrl = (path: string) => `${site}/auth/callback?next=${encodeURIComponent(path)}`;
+
 /** Email + password sign-up. Sends a confirmation email; the account is usable after confirming. */
 export async function signUp(input: SignUpInput, next?: string): Promise<ActionResult> {
   const parsed = signUpSchema.safeParse(input);
@@ -42,7 +45,9 @@ export async function signUp(input: SignUpInput, next?: string): Promise<ActionR
     password: parsed.data.password,
     options: {
       data: { display_name: parsed.data.displayName },
-      emailRedirectTo: `${site}${safeNextPath(next, site, AFTER_SIGN_IN)}`,
+      // Through /auth/callback, so the link also works with Supabase's default email
+      // templates (they return ?code=…). Our own templates use /auth/confirm and unwrap it.
+      emailRedirectTo: emailReturnUrl(safeNextPath(next, site, AFTER_SIGN_IN)),
     },
   });
   // An existing email gets exactly the same response as a new one → no account enumeration in the UI.
@@ -81,7 +86,7 @@ export async function requestPasswordReset(input: ForgotPasswordInput): Promise<
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${site}/reset-password`,
+    redirectTo: emailReturnUrl("/reset-password"),
   });
   if (error && error.code?.startsWith("over_")) return { ok: false, error: authErrorMessage(error) };
   return { ok: true, message: "If an account exists for that email, a reset link is on its way." };

@@ -159,7 +159,7 @@ tone for `/audio/*`.
      - Email on, with **Confirm email** on.
      - **Anonymous sign-ins** on: guests need it to leave wishes without an account.
      - Google is optional. Set the client ID and secret, and in Google Cloud add the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`.
-   - **Email Templates:** paste `supabase/templates/confirmation.html` (subject "Confirm your Everwish account") and `supabase/templates/recovery.html` (subject "Reset your Everwish password"). They link to `/auth/confirm`, which the app needs.
+   - **Email Templates (optional):** Supabase's default emails work as they are: their links come back through `/auth/callback`. They must be opened in the same browser the person signed up in (in another browser, the app explains this, and the email is still confirmed). Editing templates requires custom SMTP. Once that's set, paste `supabase/templates/confirmation.html` (subject "Confirm your Everwish account") and `supabase/templates/recovery.html` (subject "Reset your Everwish password"): their links work in any browser.
    - **Before launch:**
      - Set a custom SMTP provider; the built-in sender allows only a few emails an hour.
      - Turn on leaked-password protection.
