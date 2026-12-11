@@ -303,6 +303,14 @@ describe("sharing", () => {
     assert.ok(wa.startsWith("https://wa.me/?text="));
     assert.equal(decodeURIComponent(wa.split("text=")[1]), `Leave a wish on Iris's Everwish tree, "Iris's Music Tree"! ${url}`);
 
+    // Instagram (no link sharing on the web): the tree card is saved and the link copied for a story sticker
+    await page.evaluate(() => navigator.clipboard.writeText(""));
+    const [insta] = await Promise.all([page.waitForEvent("download", { timeout: 30_000 }), share.getByTestId("share-instagram").click()]);
+    assert.equal(insta.suggestedFilename(), "everwish-iris-s-music-tree.png");
+    await share.getByTestId("instagram-tip").waitFor();
+    assert.match(await share.getByTestId("instagram-tip").innerText(), /link sticker/);
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), url);
+
     // QR code
     await share.getByTestId("share-qr").click();
     const dialog = page.getByTestId("qr-dialog");

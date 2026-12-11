@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Check, Copy, Download, ImageDown, Link2, Loader2, Mail, MessageCircle, QrCode, Send, Share2, X } from "lucide-react";
+import { Camera, Check, Copy, Download, ImageDown, Link2, Loader2, Mail, MessageCircle, QrCode, Send, Share2, X } from "lucide-react";
 import { Button, RingButton, buttonClass } from "@/components/ui/button";
 import { playSfx } from "@/features/audio/sfx";
 import { qrPngDataUrl, qrSvg } from "@/features/sharing/qr";
@@ -63,6 +63,41 @@ export function ShareControls({ url, imagePath, title, ownerName }: { url: strin
     } catch (e) {
       // Cancelled is fine; some apps refuse files: fall back to the link alone.
       if (file && (e as DOMException)?.name !== "AbortError") await navigator.share({ title, text, url }).catch(() => undefined);
+    }
+  }
+
+  // Instagram can't take a link from a website: share the tree card instead (the
+  // phone's share sheet lists Instagram), with the link copied for a story's link
+  // sticker or the bio. Computers get the card downloaded and the same tip.
+  const [insta, setInsta] = useState<"idle" | "making" | "done" | "failed">("idle");
+  async function instagram() {
+    playSfx("tap");
+    setInsta("making");
+    await navigator.clipboard?.writeText(url).catch(() => undefined);
+    try {
+      let file = imageFile.current;
+      if (!file) {
+        const res = await fetch(portrait);
+        if (!res.ok) throw new Error(String(res.status));
+        file = new File([await res.blob()], shareFileName(title), { type: "image/png" });
+      }
+      if (native && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file] }).catch((e) => {
+          if ((e as DOMException)?.name !== "AbortError") throw e;
+        });
+      } else {
+        const href = URL.createObjectURL(file);
+        const a = document.createElement("a");
+        a.href = href;
+        a.download = file.name;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(href), 60_000);
+      }
+      setInsta("done");
+    } catch {
+      setInsta("failed");
     }
   }
 
@@ -127,6 +162,17 @@ export function ShareControls({ url, imagePath, title, ownerName }: { url: strin
       </div>
 
       <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          className="h-9 px-3.5 text-[14px]"
+          icon={insta === "making" ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
+          onClick={instagram}
+          disabled={insta === "making"}
+          aria-label="Share on Instagram"
+          data-testid="share-instagram"
+        >
+          Instagram
+        </Button>
         {links.map((l) => (
           <a
             key={l.label}
@@ -141,6 +187,15 @@ export function ShareControls({ url, imagePath, title, ownerName }: { url: strin
           </a>
         ))}
       </div>
+
+      {insta === "done" ? (
+        <p role="status" className="rounded-xl border border-line bg-night-850 px-3 py-2 text-[14px] text-mist" data-testid="instagram-tip">
+          {native ? "Pick Instagram to post your tree card." : "Your tree card is downloaded."} The link is copied: add it to your story with a
+          link sticker, or put it in your bio.
+        </p>
+      ) : insta === "failed" ? (
+        <p role="alert" className="text-sm text-danger">Couldn&apos;t make your tree card. Try again.</p>
+      ) : null}
 
       {/* What the link looks like when shared */}
       <figure className="space-y-2" data-testid="share-preview">
