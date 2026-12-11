@@ -1,10 +1,9 @@
 -- =============================================================================
 -- Everwish 0020 · New backgrounds
 --
--- Five new scene images (public/assets/scenes/) replace the background catalog.
--- They keep the IDs of the five scenes they replace, under new file paths so no
--- browser or image cache can show an old picture; Snowy Forest, Mountain Night
--- and Frosty Lake are removed. Trees, and saved
+-- Five new scene images replace the background catalog. Four keep the IDs of
+-- the scenes they replace (the files in public/assets/backgrounds/ changed);
+-- Snowy Forest, Mountain Night and Frosty Lake are removed. Trees, and saved
 -- versions, that used a removed background move to the closest new one.
 -- =============================================================================
 
@@ -27,7 +26,7 @@ update public.tree_customization_versions v
 delete from public.backgrounds where id in (select old_id from background_moves);
 
 update public.backgrounds b
-   set name = n.name, image_path = '/assets/scenes/' || n.id || '.jpg', sort_order = n.sort_order, is_active = true
+   set name = n.name, sort_order = n.sort_order, is_active = true
   from (values
     ('aurora-sky',        'Aurora Sky',        1),
     ('cozy-fireplace',    'Cozy Fireplace',    2),

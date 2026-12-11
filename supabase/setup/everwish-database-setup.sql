@@ -4712,10 +4712,9 @@ insert into public.playlist_tracks (playlist_id, track_id, position) values
 -- =============================================================================
 -- Everwish 0020 · New backgrounds
 --
--- Five new scene images (public/assets/scenes/) replace the background catalog.
--- They keep the IDs of the five scenes they replace, under new file paths so no
--- browser or image cache can show an old picture; Snowy Forest, Mountain Night
--- and Frosty Lake are removed. Trees, and saved
+-- Five new scene images replace the background catalog. Four keep the IDs of
+-- the scenes they replace (the files in public/assets/backgrounds/ changed);
+-- Snowy Forest, Mountain Night and Frosty Lake are removed. Trees, and saved
 -- versions, that used a removed background move to the closest new one.
 -- =============================================================================
 
@@ -4738,7 +4737,7 @@ update public.tree_customization_versions v
 delete from public.backgrounds where id in (select old_id from background_moves);
 
 update public.backgrounds b
-   set name = n.name, image_path = '/assets/scenes/' || n.id || '.jpg', sort_order = n.sort_order, is_active = true
+   set name = n.name, sort_order = n.sort_order, is_active = true
   from (values
     ('aurora-sky',        'Aurora Sky',        1),
     ('cozy-fireplace',    'Cozy Fireplace',    2),
@@ -4824,6 +4823,23 @@ update public.tree_templates set geometry = '{"aspect":0.838,"area":[[5.0,83.7],
 update public.tree_templates set geometry = '{"aspect":0.82,"area":[[4.7,77.0],[7.7,67.4],[15.7,49.7],[19.3,42.7],[23.9,34.7],[24.2,34.3],[28.3,28.0],[35.8,18.5],[35.9,18.4],[40.4,15.5],[56.3,15.5],[58.5,15.8],[58.8,15.8],[59.1,15.9],[62.8,17.9],[63.2,18.3],[71.3,28.4],[76.0,35.0],[80.0,43.2],[84.3,51.9],[92.0,67.9],[94.6,77.1],[94.6,77.9],[90.0,85.1],[89.8,85.3],[89.1,85.8],[88.5,86.0],[76.6,88.5],[23.9,88.5],[10.0,86.2],[9.8,86.1],[9.5,86.0],[9.3,85.9],[8.6,85.0],[8.5,84.8],[4.7,77.7]],"slots":[[49.6,25.7],[24.6,41.8],[74.6,41.8],[18.3,57.1],[49.6,57.1],[80.8,57.1],[13.5,71.0],[49.7,71.0],[86.0,71.0],[14.7,84.1],[49.4,84.1],[84.1,84.1]],"lights":[[41.2,18.4],[53.2,18.4],[39.0,29.6],[52.3,29.6],[65.6,29.6],[27.3,40.8],[40.4,40.8],[53.6,40.8],[66.7,40.8],[26.9,52.0],[39.5,52.0],[52.0,52.0],[64.6,52.0],[77.1,52.0],[17.1,63.2],[29.1,63.2],[41.2,63.2],[53.3,63.2],[65.4,63.2],[77.5,63.2],[17.7,74.4],[29.1,74.4],[40.6,74.4],[52.0,74.4],[63.4,74.4],[74.9,74.4],[86.3,74.4],[15.5,85.6],[24.6,85.6],[33.8,85.6],[42.9,85.6],[52.0,85.6],[61.1,85.6],[70.3,85.6],[79.4,85.6]],"topper":[49.6,5.5]}'::jsonb where id = 'forest-pine';
 update public.tree_templates set geometry = '{"aspect":0.745,"area":[[4.6,77.6],[7.7,67.9],[10.8,59.2],[19.5,41.9],[24.1,33.3],[29.0,26.6],[37.3,17.5],[40.5,16.0],[61.1,16.0],[74.4,31.9],[86.8,56.7],[94.5,75.4],[94.5,75.7],[89.8,83.3],[89.5,83.5],[77.9,87.7],[62.5,88.1],[29.7,88.1],[17.7,87.3],[10.8,84.2],[4.6,78.7]],"slots":[[49.5,26.1],[24.2,41.9],[74.6,41.9],[17.8,57.1],[49.4,57.1],[80.9,57.1],[13.7,70.8],[49.7,70.8],[85.7,70.8],[16.5,83.7],[49.5,83.7],[82.5,83.7]],"lights":[[41.4,18.9],[53.4,18.9],[38.7,29.9],[52.4,29.9],[66.1,29.9],[27.0,41.0],[40.2,41.0],[53.4,41.0],[66.7,41.0],[26.7,52.0],[39.3,52.0],[51.9,52.0],[64.6,52.0],[77.2,52.0],[16.8,63.1],[28.9,63.1],[41.0,63.1],[53.0,63.1],[65.1,63.1],[77.2,63.1],[17.8,74.1],[29.3,74.1],[40.7,74.1],[52.1,74.1],[63.6,74.1],[75.0,74.1],[86.4,74.1],[18.7,85.2],[26.9,85.2],[35.0,85.2],[43.2,85.2],[51.4,85.2],[59.5,85.2],[67.7,85.2],[75.9,85.2]],"topper":[50.5,5.5]}'::jsonb where id = 'pink-pine';
 
+-- ====================================================================
+-- 20261211000400_scene_image_paths.sql
+-- ====================================================================
+
+-- =============================================================================
+-- Everwish 0022 · Background scene paths
+--
+-- The background scenes moved from public/assets/backgrounds/ to
+-- public/assets/scenes/ (new URLs, so no browser or image cache can show an
+-- old picture). Points every background at its new file. Safe to run on a
+-- database where 0020 already set these paths.
+-- =============================================================================
+
+update public.backgrounds
+   set image_path = '/assets/scenes/' || id || '.jpg'
+ where image_path is distinct from '/assets/scenes/' || id || '.jpg';
+
 -- Record the migrations as applied (what `supabase db push` checks)
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -4848,7 +4864,8 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('20261209001800', 'fans_notifications_admin'),
   ('20261211000100', 'christmas_carols'),
   ('20261211000200', 'new_backgrounds'),
-  ('20261211000300', 'new_tree_designs')
+  ('20261211000300', 'new_tree_designs'),
+  ('20261211000400', 'scene_image_paths')
 on conflict (version) do nothing;
 
 commit;
