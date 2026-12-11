@@ -18,7 +18,7 @@ const designs = new Map<string, TreeDesign>([
   ["wide", { id: "wide", name: "Wide", image: "/assets/trees/b.png", category: "themed", geometry: wide }],
 ]);
 const deco = (id: string, kind: DecorationAsset["kind"] = "ornament", defaultScale = 1): DecorationAsset => ({
-  id, name: id, image: `/assets/ornaments/${id}.png`, kind, defaultScale,
+  id, name: id, image: `/assets/ornaments-hd/${id}.png`, kind, defaultScale,
 });
 const decorations = new Map(
   [deco("red"), deco("gold"), deco("star", "topper", 1.3), deco("silver-star", "topper", 1.3)].map((d) => [d.id, d]),

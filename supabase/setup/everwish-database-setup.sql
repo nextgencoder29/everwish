@@ -4873,6 +4873,17 @@ from (values
 ) as v (id, name, image_path, placeholder)
 where d.id = v.id;
 
+-- ====================================================================
+-- 20261211000700_hd_ornaments.sql
+-- ====================================================================
+
+-- HD ornaments and toppers: 4x upscales of the same artwork (holes from the
+-- original sheet cut-out filled, dark keyed rims removed). New folder so
+-- browsers and the image optimizer don't keep serving the cached small files.
+update public.decorations
+set image_path = replace(image_path, '/assets/ornaments/', '/assets/ornaments-hd/')
+where image_path like '/assets/ornaments/%';
+
 -- Record the migrations as applied (what `supabase db push` checks)
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -4900,7 +4911,8 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('20261211000300', 'new_tree_designs'),
   ('20261211000400', 'scene_image_paths'),
   ('20261211000500', 'classic_pine_clean_edges'),
-  ('20261211000600', 'letter_wish_cards')
+  ('20261211000600', 'letter_wish_cards'),
+  ('20261211000700', 'hd_ornaments')
 on conflict (version) do nothing;
 
 commit;

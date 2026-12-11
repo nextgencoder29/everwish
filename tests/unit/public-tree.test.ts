@@ -61,7 +61,7 @@ describe("wish tiles (what visitors see before opening a wish)", () => {
   });
 
   it("maps to a tile with its ornament, tolerating retired/unknown ornaments", () => {
-    const red: DecorationAsset = { id: "bauble-red", name: "Red Bauble", image: "/assets/ornaments/bauble-red.png", kind: "ornament", defaultScale: 1 };
+    const red: DecorationAsset = { id: "bauble-red", name: "Red Bauble", image: "/assets/ornaments-hd/bauble-red.png", kind: "ornament", defaultScale: 1 };
     const index = { decorations: new Map([[red.id, red]]) };
     expect(toTile(wish(), visitor, index)).toEqual({
       id: "w1", ornament: { image: red.image, name: "Red Bauble" }, from: "Leo", isMine: false, isPinned: false,

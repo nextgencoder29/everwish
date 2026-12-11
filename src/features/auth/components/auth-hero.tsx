@@ -209,14 +209,14 @@ function HeroTree() {
         <TreeLights points={CLASSIC_PINE.lights} style="multicolor" testId="hero-light" />
         {BAUBLES.map(([x, y, ornament, size], i) => (
           <span key={i} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, aspectRatio: 1 }}>
-            <Image src={`/assets/ornaments/${ornament}.png`} alt="" fill sizes="64px" className="object-contain drop-shadow-[0_4px_6px_rgb(0_0_0/0.35)]" />
+            <Image src={`/assets/ornaments-hd/${ornament}.png`} alt="" fill sizes="64px" className="object-contain drop-shadow-[0_4px_6px_rgb(0_0_0/0.35)]" />
           </span>
         ))}
         <span
           className="absolute w-[20%] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_0_18px_rgb(254_208_114/0.85)]"
           style={{ left: `${CLASSIC_PINE.topper[0]}%`, top: `${CLASSIC_PINE.topper[1]}%`, aspectRatio: 1 }}
         >
-          <Image src="/assets/ornaments/star-gold.png" alt="" fill sizes="120px" className="object-contain" />
+          <Image src="/assets/ornaments-hd/star-gold.png" alt="" fill sizes="120px" className="object-contain" />
         </span>
         {PRESENTS.map((g, i) => (
           <GiftBox key={i} {...g} />

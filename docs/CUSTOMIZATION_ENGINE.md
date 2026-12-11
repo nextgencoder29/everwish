@@ -120,11 +120,11 @@ but decorations will not follow its silhouette.
 
 ## Adding a decoration (no code)
 
-1. Put the transparent PNG in `public/assets/ornaments/`.
+1. Put the transparent PNG in `public/assets/ornaments-hd/`.
 2. Insert the row in a migration:
    ```sql
    insert into public.decorations (id, name, category, image_path, sort_order, kind, default_scale)
-   values ('bauble-plum', 'Plum Bauble', 'bauble', '/assets/ornaments/bauble-plum.png', 40, 'ornament', 1);
+   values ('bauble-plum', 'Plum Bauble', 'bauble', '/assets/ornaments-hd/bauble-plum.png', 40, 'ornament', 1);
    ```
    Use `kind = 'topper'` for things that sit on the tip; `default_scale` sets the starting size.
 3. Apply the migration.
