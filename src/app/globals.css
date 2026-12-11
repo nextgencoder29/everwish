@@ -25,6 +25,18 @@
   --color-danger: #f28b82;
   --color-ok: #9be3a6;
 
+  /* Festive sign-in look (owner's reference: crimson, cream, ember, pine-teal and gilt) */
+  --color-crimson-700: #8e1622;
+  --color-crimson-800: #6a0e18;
+  --color-crimson-950: #2c050a;
+  --color-cream: #f7e7d4;
+  --color-ember: #f39a2b;
+  --color-peach: #ffd2b4;
+  --color-pine: #0f3d38;
+  --color-pine-light: #155048;
+  --color-gilt: #e9b766;
+  --color-gilt-line: #c98b4a;
+
   --shadow-gold-glow: 0 0 0 1px rgb(254 208 114 / 0.35), 0 0 18px rgb(248 183 78 / 0.35);
   --shadow-ring-glow: 0 0 12px rgb(248 183 78 / 0.25);
 

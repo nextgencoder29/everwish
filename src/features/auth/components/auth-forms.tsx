@@ -22,7 +22,7 @@ import {
   updatePassword,
   type ActionResult,
 } from "../actions";
-import { Field, FormMessage, SubmitButton } from "./form-parts";
+import { Field, FormMessage, SubmitButton, useAuthTone } from "./form-parts";
 
 /** Applies server-side field errors to the form and returns the form-level message. */
 function applyResult<T extends FieldValues>(result: ActionResult | undefined, setError: UseFormSetError<T>) {
@@ -36,6 +36,7 @@ function applyResult<T extends FieldValues>(result: ActionResult | undefined, se
 export function GoogleButton({ next }: { next?: string }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const festive = useAuthTone() === "festive";
   return (
     <div className="space-y-2">
       <button
@@ -47,12 +48,28 @@ export function GoogleButton({ next }: { next?: string }) {
             if (r && !r.ok) setError(r.error);
           })
         }
-        className="w-full rounded-full border border-gold-muted px-4 py-2.5 text-snow disabled:opacity-60"
+        className={
+          festive
+            ? "flex w-full items-center justify-center gap-3 rounded-[1.4rem] border border-cream/30 bg-cream/[0.06] px-6 py-3.5 font-semibold text-cream transition hover:border-cream/60 hover:bg-cream/10 disabled:opacity-60"
+            : "w-full rounded-full border border-gold-muted px-4 py-2.5 text-snow disabled:opacity-60"
+        }
       >
+        {festive ? <GoogleMark /> : null}
         {pending ? "Opening Google…" : "Continue with Google"}
       </button>
       {error ? <FormMessage kind="error">{error}</FormMessage> : null}
     </div>
+  );
+}
+
+function GoogleMark() {
+  return (
+    <svg aria-hidden viewBox="0 0 48 48" className="size-5">
+      <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z" />
+      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A11.9 11.9 0 0 1 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z" />
+    </svg>
   );
 }
 
@@ -98,7 +115,7 @@ export function SignInForm({ next }: { next?: string }) {
       <Field label="Email" type="email" autoComplete="email" {...register("email")} error={errors.email?.message} />
       <Field label="Password" type="password" autoComplete="current-password" {...register("password")} error={errors.password?.message} />
       <div className="text-right text-sm">
-        <Link href="/forgot-password" className="text-gold-300 underline-offset-4 hover:underline">
+        <Link href="/forgot-password" className="font-semibold text-gold-300 underline-offset-4 hover:underline">
           Forgot password?
         </Link>
       </div>

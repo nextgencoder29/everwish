@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AuthShell } from "@/features/auth/components/form-parts";
+import { AuthHero, Highlight, OrDivider } from "@/features/auth/components/auth-hero";
 import { GoogleButton, SignUpForm } from "@/features/auth/components/auth-forms";
 import { LoadingBlock } from "@/features/auth/components/loading";
 
@@ -9,11 +9,20 @@ export const metadata: Metadata = { title: "Create account" };
 
 export default function SignUpPage({ searchParams }: PageProps<"/sign-up">) {
   return (
-    <AuthShell title="Create your account" subtitle="Make your wish tree and share it with friends.">
+    <AuthHero
+      active="sign-up"
+      title="Grow the wish tree of your dreams!"
+      lede={
+        <p>
+          Create your account, make your wish tree and share it with friends. Every wish they leave turns this Christmas into
+          something <Highlight>unforgettable</Highlight>.
+        </p>
+      }
+    >
       <Suspense fallback={<LoadingBlock />}>
         <SignUpOptions searchParams={searchParams} />
       </Suspense>
-    </AuthShell>
+    </AuthHero>
   );
 }
 
@@ -23,11 +32,11 @@ async function SignUpOptions({ searchParams }: Pick<PageProps<"/sign-up">, "sear
   return (
     <>
       <GoogleButton next={nextPath} />
-      <p className="text-center text-xs tracking-widest text-mist uppercase">or</p>
+      <OrDivider />
       <SignUpForm next={nextPath} />
-      <p className="text-center text-sm text-mist">
+      <p className="text-center text-sm text-cream/80">
         Already have an account?{" "}
-        <Link href="/sign-in" className="text-gold-300 underline-offset-4 hover:underline">
+        <Link href="/sign-in" className="font-bold text-ember underline-offset-4 hover:underline">
           Sign in
         </Link>
       </p>

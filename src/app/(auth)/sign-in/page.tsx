@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AuthShell } from "@/features/auth/components/form-parts";
+import { AuthHero, Highlight, OrDivider } from "@/features/auth/components/auth-hero";
 import { GoogleButton, SignInForm } from "@/features/auth/components/auth-forms";
 import { LoadingBlock } from "@/features/auth/components/loading";
 
@@ -9,11 +9,20 @@ export const metadata: Metadata = { title: "Sign in" };
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
-    <AuthShell title="Welcome back" subtitle="Sign in to see your trees and wishes.">
+    <AuthHero
+      active="sign-in"
+      title="Welcome back to your wish tree!"
+      lede={
+        <p>
+          Sign in to see your trees and the wishes waiting for you, decorate your tree, and make this Christmas truly{" "}
+          <Highlight>unforgettable</Highlight>.
+        </p>
+      }
+    >
       <Suspense fallback={<LoadingBlock />}>
         <SignInOptions searchParams={searchParams} />
       </Suspense>
-    </AuthShell>
+    </AuthHero>
   );
 }
 
@@ -24,11 +33,11 @@ async function SignInOptions({ searchParams }: Pick<PageProps<"/sign-in">, "sear
   return (
     <>
       <GoogleButton next={nextPath} />
-      <p className="text-center text-xs tracking-widest text-mist uppercase">or</p>
+      <OrDivider />
       <SignInForm next={nextPath} />
-      <p className="text-center text-sm text-mist">
+      <p className="text-center text-sm text-cream/80">
         New to Everwish?{" "}
-        <Link href={signUpHref} className="text-gold-300 underline-offset-4 hover:underline">
+        <Link href={signUpHref} className="font-bold text-ember underline-offset-4 hover:underline">
           Create an account
         </Link>
       </p>
