@@ -149,11 +149,18 @@ select is((select count(*)::int from public.get_my_notifications(false, 100)), 0
 select is(public.mark_notifications_read((select array_agg(id) from public.notifications)), 0, 'or marks them');
 select is((select count(*)::int from public.notifications), 0, 'or reads the table');
 
+-- With no saved settings, new-wish emails go out right away
+select pg_temp.me();
+select ok((select count(*) from public.notification_emails
+            where user_id = '80000000-0000-0000-0000-00000000000a' and type = 'new_wish' and frequency = 'instant' and status = 'pending') > 0,
+          'by default a new wish queues an email right away');
+delete from public.notification_emails where user_id = '80000000-0000-0000-0000-00000000000a';
+
 -- Preferences
 select pg_temp.act_as('80000000-0000-0000-0000-00000000000a');
 select results_eq($$ select new_wish_in_app, new_wish_email::text, christmas_in_app, christmas_email, report_updates_in_app, has_email
                        from public.get_notification_preferences() $$,
-                  $$ values (true, 'off', true, false, true, true) $$, 'defaults: in-app on, email off');
+                  $$ values (true, 'instant', true, false, true, true) $$, 'defaults: in-app on, new-wish email right away');
 select lives_ok($$ select public.set_notification_preferences(false, 'instant', true, true, true) $$, 'in-app off, email on');
 select pg_temp.wish('80000000-0000-0000-0000-00000000000b', 'Leo three', 'signed', 'Leo');
 select pg_temp.act_as('80000000-0000-0000-0000-00000000000a');

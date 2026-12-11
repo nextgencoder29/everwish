@@ -119,9 +119,10 @@ describe("notifications", () => {
     expect((await owner.client.rpc("claim_notification_emails", { p_frequency: "instant" })).error).not.toBeNull();
     const { data: claimed } = await server.rpc("claim_notification_emails", { p_frequency: "instant", p_limit: 500 });
     const mine = claimed!.filter((c) => c.email === owner.email);
-    expect(mine).toHaveLength(1);
-    expect(mine[0]).toMatchObject({ type: "new_wish", tree_slug: slug });
-    expect(JSON.stringify(mine[0])).not.toContain("Fan Two");
+    // The earlier wish (before any saved settings: email right away by default) and this one.
+    expect(mine).toHaveLength(2);
+    for (const m of mine) expect(m).toMatchObject({ type: "new_wish", tree_slug: slug });
+    expect(JSON.stringify(mine)).not.toContain("Fan Two");
     await server.rpc("complete_notification_emails", { p_ids: claimed!.map((c) => c.id), p_ok: true }).throwOnError();
   });
 });
