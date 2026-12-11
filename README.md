@@ -144,6 +144,12 @@ tone for `/audio/*`.
    npx supabase db push              # applies supabase/migrations, including catalog data
    ```
 
+   **No terminal?** Open `supabase/setup/everwish-database-setup.sql` (on GitHub: open the file,
+   then **Copy raw file**), and in the dashboard go to **SQL Editor → New query**, paste, and **Run**.
+   It's every migration in one transaction, and it records them as applied so a later
+   `supabase db push` only runs newer ones. Regenerate it after adding a migration with
+   `python3 scripts/build-setup-sql.py`.
+
 2. Configure **Authentication** in the dashboard:
    - **URL Configuration:**
      - Site URL: `https://<your-domain>`.
