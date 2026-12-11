@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Comfortaa, Unbounded } from "next/font/google";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { TreeLights } from "@/features/trees/components/tree/tree-lights";
+import type { Point } from "@/features/trees/engine/types";
 import { FestiveTone } from "./form-parts";
 
 /*
@@ -106,30 +108,75 @@ function NavLink({ href, current, children }: { href: string; current: boolean; 
   );
 }
 
+/*
+ * The Classic Pine dressed as a Christmas tree: gold star, baubles and twinkling
+ * multicolour lights, placed on the design's own geometry (slots, lights and
+ * topper from migration 0021) so everything sits on the branches.
+ */
+const CLASSIC_PINE = {
+  aspect: 0.807,
+  topper: [50.1, 5.6] as Point,
+  lights: [
+    [40.3, 19.9], [53.3, 19.9], [38.1, 31.3], [51.9, 31.3], [65.6, 31.3], [26.6, 42.7], [40.1, 42.7], [53.7, 42.7],
+    [67.2, 42.7], [26.2, 54.1], [39.1, 54.1], [52.1, 54.1], [65.0, 54.1], [77.9, 54.1], [15.6, 65.5], [28.0, 65.5],
+    [40.5, 65.5], [52.9, 65.5], [65.3, 65.5], [77.8, 65.5], [17.0, 76.9], [28.7, 76.9], [40.3, 76.9], [52.0, 76.9],
+    [63.6, 76.9], [75.2, 76.9], [86.9, 76.9], [16.8, 88.3], [25.7, 88.3], [34.6, 88.3], [43.5, 88.3], [52.4, 88.3],
+    [61.3, 88.3], [70.2, 88.3], [79.1, 88.3],
+  ] as Point[],
+};
+
+/** [x, y, ornament, size as % of the tree's width] */
+const BAUBLES: Array<[number, number, string, number]> = [
+  [49.1, 27.3, "bauble-gold", 9],
+  [23.9, 43.6, "bauble-blue", 9],
+  [75.5, 43.6, "bell", 10],
+  [44.5, 47.5, "bauble-candy-swirl", 8],
+  [17.1, 59.3, "bauble-silver", 9],
+  [49.3, 59.3, "bauble-red", 10],
+  [81.5, 59.3, "bauble-gold", 9],
+  [33.5, 66.5, "gift-white", 9],
+  [66.5, 67.5, "bauble-rose-gold", 9],
+  [14.5, 74, "bauble-amber", 9],
+  [49.3, 73.4, "bauble-frosted", 10],
+  [85, 74, "bauble-blue", 9],
+  [30.5, 84, "bauble-gold", 10],
+  [57.5, 85.5, "gift-red", 11],
+  [78.5, 85, "bauble-silver", 9],
+];
+
 function HeroTree() {
   return (
-    <div aria-hidden className="relative hidden h-[min(80vh,46rem)] lg:block">
+    <div aria-hidden className="relative hidden h-[min(80vh,46rem)] items-end justify-center lg:flex">
       {/* warm halo behind the tree */}
       <div className="absolute inset-x-[8%] top-[12%] bottom-[10%] rounded-full bg-[radial-gradient(closest-side,rgb(255_196_120/0.32),rgb(255_150_90/0.12)_55%,transparent)] blur-2xl" />
-      {/* snowy mound the tree stands on, like the plate in the reference */}
-      <div className="absolute inset-x-[4%] bottom-[3%] h-[14%] rounded-[50%] bg-[radial-gradient(closest-side,#fff8f1,#f1dfd4_55%,rgb(241_223_212/0))] opacity-90" />
-      <div className="absolute inset-x-[14%] bottom-[7%] h-[6%] rounded-[50%] bg-black/30 blur-xl" />
-      <div className="absolute inset-x-[6%] top-0 bottom-[7%]">
+      <div className="relative h-[94%]" style={{ aspectRatio: CLASSIC_PINE.aspect }} data-testid="hero-tree">
         <Image
           src="/assets/tree-designs/classic-pine.png"
           alt=""
           fill
           priority
-          sizes="(min-width: 1280px) 620px, 48vw"
-          className="object-contain object-bottom drop-shadow-[0_24px_40px_rgb(0_0_0/0.35)]"
+          sizes="(min-width: 1280px) 560px, 44vw"
+          className="object-contain drop-shadow-[0_0_26px_rgb(248_183_78/0.35)]"
         />
+        <TreeLights points={CLASSIC_PINE.lights} style="multicolor" />
+        {BAUBLES.map(([x, y, ornament, size], i) => (
+          <span key={i} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, aspectRatio: 1 }}>
+            <Image src={`/assets/ornaments/${ornament}.png`} alt="" fill sizes="64px" className="object-contain drop-shadow-[0_4px_6px_rgb(0_0_0/0.35)]" />
+          </span>
+        ))}
+        <span
+          className="absolute w-[20%] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_0_18px_rgb(254_208_114/0.85)]"
+          style={{ left: `${CLASSIC_PINE.topper[0]}%`, top: `${CLASSIC_PINE.topper[1]}%`, aspectRatio: 1 }}
+        >
+          <Image src="/assets/ornaments/star-gold.png" alt="" fill sizes="120px" className="object-contain" />
+        </span>
       </div>
       <GoldOrnament className="absolute top-0 right-0 w-40 rotate-12" />
       {[
-        ["12%", "30%", "0s"],
-        ["82%", "38%", "0.8s"],
-        ["24%", "64%", "1.6s"],
-        ["90%", "70%", "0.4s"],
+        ["10%", "30%", "0s"],
+        ["86%", "38%", "0.8s"],
+        ["16%", "64%", "1.6s"],
+        ["92%", "70%", "0.4s"],
       ].map(([left, top, delay]) => (
         <span
           key={left + top}
