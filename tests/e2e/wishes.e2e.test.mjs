@@ -90,7 +90,7 @@ const next = (page) => page.getByRole("button", { name: /^(Next|Preview)$/ }).cl
 /** People need a moment to write; the server refuses forms sent within 2 s of opening. */
 const humanPause = (page) => page.waitForTimeout(2_100);
 
-async function writeWish(page, { name, anonymous = false, message, card = "Holly", ornament = "Gold Bauble", isPublic = false }) {
+async function writeWish(page, { name, anonymous = false, message, card = "Ribbon Bow", ornament = "Gold Bauble", isPublic = false }) {
   await step(page, "from");
   if (anonymous) await page.getByTestId("anonymous-toggle").click();
   else await page.getByLabel("Your name").fill(name);
@@ -146,7 +146,7 @@ describe("wish system: visitor to owner", () => {
     await step(page, "card");
     await next(page);
     await page.getByText("Please choose an ornament.").waitFor();
-    await page.getByRole("radio", { name: "Snowflake", exact: true }).check({ force: true });
+    await page.getByRole("radio", { name: "North Pole", exact: true }).check({ force: true });
     await page.getByRole("radio", { name: "Gold Bauble", exact: true }).check({ force: true });
     await shot(page, "w2-card", true);
     await next(page);

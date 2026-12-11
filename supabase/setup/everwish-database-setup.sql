@@ -4857,6 +4857,22 @@ update public.tree_templates
    set image_path = '/assets/tree-designs/classic-pine-clean.png'
  where id = 'classic-pine';
 
+-- ====================================================================
+-- 20261211000600_letter_wish_cards.sql
+-- ====================================================================
+
+-- Wish cards become full letter designs (ribbon frame, North Pole letter,
+-- candy-cane stationery) in place of the old corner-art cards. IDs stay the
+-- same so every existing wish keeps a valid design and simply shows the new art.
+update public.wish_designs d
+set name = v.name, image_path = v.image_path, placeholder = v.placeholder
+from (values
+  ('holly',          'Ribbon Bow',   '/assets/wish-cards/ribbon-bow.jpg',   'Write something warm…'),
+  ('snowflake',      'North Pole',   '/assets/wish-cards/north-pole.jpg',   'Share your Christmas wish…'),
+  ('cherry-blossom', 'Candy Stripe', '/assets/wish-cards/candy-stripe.jpg', 'Write your heartfelt wish…')
+) as v (id, name, image_path, placeholder)
+where d.id = v.id;
+
 -- Record the migrations as applied (what `supabase db push` checks)
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -4883,7 +4899,8 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('20261211000200', 'new_backgrounds'),
   ('20261211000300', 'new_tree_designs'),
   ('20261211000400', 'scene_image_paths'),
-  ('20261211000500', 'classic_pine_clean_edges')
+  ('20261211000500', 'classic_pine_clean_edges'),
+  ('20261211000600', 'letter_wish_cards')
 on conflict (version) do nothing;
 
 commit;

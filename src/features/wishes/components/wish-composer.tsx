@@ -324,11 +324,8 @@ export function WishComposer(props: WishComposerProps) {
                             className="group relative cursor-pointer rounded-xl border border-line bg-night-850 p-2 transition has-[:checked]:border-gold-400 has-[:checked]:shadow-gold-glow has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-300"
                           >
                             <input type="radio" value={d.id} className="sr-only" aria-label={d.name} {...register("designId")} />
-                            <span
-                              className="relative block aspect-[4/5] overflow-hidden rounded-lg bg-paper"
-                              style={{ backgroundImage: "repeating-linear-gradient(transparent 0 13px, rgb(0 0 0 / 0.08) 13px 14px)", backgroundPositionY: "28px" }}
-                            >
-                              <Image src={d.image} alt="" width={60} height={60} className="absolute top-0 right-0 h-9 w-auto object-contain" />
+                            <span className="relative block aspect-[3/4] overflow-hidden rounded-lg bg-paper">
+                              <Image src={d.image} alt="" fill sizes="(min-width: 640px) 160px, 30vw" className="object-cover" />
                             </span>
                             <span className="mt-1.5 block text-center text-[14px] text-mist group-has-[:checked]:text-snow">{d.name}</span>
                           </label>
@@ -452,11 +449,12 @@ function PaperPreview({
       ownerName={ownerName}
       designImage={design?.image}
       compact={compact}
+      messageLength={text?.length ?? 0}
       footer={<span>From, {from}</span>}
     >
       <p
         data-testid={compact ? undefined : "preview-message"}
-        className={cn("text-[17px] leading-[34px] break-words whitespace-pre-wrap", !text && "text-[#9a9a9a] italic")}
+        className={cn("break-words whitespace-pre-wrap", !text && "text-[#8a7a6e] italic")}
       >
         {text || design?.placeholder || "Your wish will appear here…"}
       </p>

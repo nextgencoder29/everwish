@@ -104,7 +104,7 @@ everwish/
 │  │  ├─ tree-designs/           # 9 tree PNGs (transparent): <id>.png
 │  │  ├─ ornaments/              # 24 ornaments
 │  │  ├─ scenes/                 # 5 background scenes: <id>.jpg
-│  │  ├─ wish-cards/             # 3 card themes (paper + corner art)
+│  │  ├─ wish-cards/             # 3 letter designs (ribbon bow, North Pole, candy stripe)
 │  │  ├─ buttons/                # only if buttons ship as images (see decision D3)
 │  │  ├─ icons/                  # your 16 UI icons (SVG)
 │  │  └─ brand/                  # logo lockups, app icons, favicon, OG base

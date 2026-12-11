@@ -145,14 +145,15 @@ export function OwnerWishRow({ wish, ornament, designImage, ownerName }: Props) 
         <WishPaper
           ownerName={ownerName}
           designImage={designImage}
+          messageLength={wish.message?.length ?? 0}
           footer={
             <>
               <span>From, {wish.signature ?? sender}</span>
-              <span className="text-[13px] text-[#777]"><LocalDate iso={wish.createdAt} /></span>
+              <span className="text-[0.75em] text-[#7a6a5e]"><LocalDate iso={wish.createdAt} /></span>
             </>
           }
         >
-          <p className="text-[17px] leading-[34px] break-words whitespace-pre-wrap">{wish.message}</p>
+          <p className="break-words whitespace-pre-wrap">{wish.message}</p>
         </WishPaper>
       </dialog>
 

@@ -84,7 +84,7 @@ them respect the visitor's "reduce motion" setting.
 | Open a wish | `src/features/wishes/read-wish-action.ts` |
 | Sections | `src/features/trees/components/public/` (`public-tree-view`, `wish-board`, `wish-grid`, `wish-pagination`, `top-fans`, `music-player`, `share-controls`, `wish-counter`, `skeletons`, `section-boundary`, `tree-route`) |
 | Database | `supabase/migrations/20261209001300_public_tree_urls.sql` (`resolve_public_tree`; retired catalog items readable) |
-| Wish card corners | `scripts/extract-sheet-assets.py` → `public/assets/wish-cards/` |
+| Wish card letters | user-supplied artwork → `public/assets/wish-cards/*.jpg` (migration 20261211000600) |
 
 ## Tests
 

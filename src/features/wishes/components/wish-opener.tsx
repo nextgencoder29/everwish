@@ -319,13 +319,14 @@ function WishCard({
       ownerName={ownerName}
       designImage={design?.image}
       titleId="wish-dialog-title"
+      messageLength={wish.ok && wish.canRead ? (wish.message?.length ?? 0) : 0}
       footer={
         <>
           <span>
             From, <span data-testid="wish-from">{senderOf(target, wish)}</span>
           </span>
           {wish.ok ? (
-            <span className="text-[13px] text-[#777]">
+            <span className="text-[0.75em] text-[#7a6a5e]">
               <LocalDate iso={wish.createdAt} />
             </span>
           ) : null}
@@ -333,25 +334,25 @@ function WishCard({
       }
     >
       {!wish.ok ? (
-        <p role="alert" className="text-[16px] text-[#a33]">{wish.message}</p>
+        <p role="alert" className="text-[#a33]">{wish.message}</p>
       ) : wish.canRead ? (
-        <p data-testid="wish-message" className="text-[17px] leading-[34px] break-words whitespace-pre-wrap">{wish.message}</p>
+        <p data-testid="wish-message" className="break-words whitespace-pre-wrap">{wish.message}</p>
       ) : (
-        <div data-testid="wish-sealed" className="flex flex-col items-center gap-3 py-10 text-center">
-          <span className="flex size-14 items-center justify-center rounded-full border-2 border-[#c8a24a] text-[#b08a30]">
-            {wish.lockedReason === "NOT_REVEALED" ? <Gift className="size-6" aria-hidden /> : <Lock className="size-6" aria-hidden />}
+        <div data-testid="wish-sealed" className="flex min-h-full flex-col items-center justify-center gap-1.5 text-center text-[0.9em] leading-snug">
+          <span className="flex size-[2.2em] shrink-0 items-center justify-center rounded-full border-2 border-[#c8a24a] text-[#b08a30]">
+            {wish.lockedReason === "NOT_REVEALED" ? <Gift className="size-[1.1em]" aria-hidden /> : <Lock className="size-[1.1em]" aria-hidden />}
           </span>
           {wish.lockedReason === "NOT_REVEALED" ? (
             <>
-              <p className="text-[16px]">
+              <p>
                 This wish opens on <strong>{REVEAL_LABEL}, {formatRevealDate(wish.revealAt)}</strong>.
               </p>
-              <p className="text-[14px] text-[#6b6b6b]" data-testid="wish-countdown">
+              <p className="text-[0.85em] text-[#6b5b50]" data-testid="wish-countdown">
                 {countdownLabel(wish.revealAt, serverNow)} · Who sent it stays a secret until then too.
               </p>
             </>
           ) : (
-            <p className="text-[16px]">This wish is private. Only {ownerName} can read it.</p>
+            <p>This wish is private. Only {ownerName} can read it.</p>
           )}
         </div>
       )}
