@@ -17,7 +17,10 @@ begin
 end $$;
 
 -- ---------- Playlists ----------------------------------------------------------------------
-select ok((select count(*) from public.playlists where is_active) >= 3, 'three playlists are seeded');
+select ok((select count(*) from public.playlists where is_active) >= 4, 'four playlists are seeded');
+select is((select array_agg(track_id order by position) from public.playlist_tracks where playlist_id = 'christmas-carols'),
+          array['jingle-bells', 'deck-the-halls', 'we-wish-you-a-merry-christmas', 'silent-night'], 'the carols playlist');
+select ok(not exists (select 1 from public.music_tracks where duration_sec is null), 'every track has a length');
 select is((select array_agg(track_id order by position) from public.playlist_tracks where playlist_id = 'cozy-evening'),
           array['cozy-fireplace', 'soft-piano-wish', 'winter-night'], 'a playlist lists its tracks in order');
 select ok(not exists (select 1 from public.playlist_tracks pt left join public.music_tracks m on m.id = pt.track_id where m.id is null),
@@ -31,7 +34,7 @@ select throws_ok($$ insert into public.playlist_tracks values ('cozy-evening', '
 
 set local role anon;
 select ok((select count(*) from public.playlists) >= 3, 'visitors can read playlists');
-select ok((select count(*) from public.playlist_tracks) >= 11, 'visitors can read playlist tracks');
+select ok((select count(*) from public.playlist_tracks) >= 20, 'visitors can read playlist tracks');
 select throws_ok($$ insert into public.playlists (id, name) values ('mine', 'Mine') $$, '42501', null, 'visitors cannot add playlists');
 reset role;
 select pg_temp.act_as('60000000-0000-0000-0000-00000000000a');

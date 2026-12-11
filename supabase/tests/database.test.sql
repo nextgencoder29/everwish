@@ -81,7 +81,7 @@ select is((select count(*)::int from public.tree_templates), 23, 'catalog: 15 tr
 select is((select count(*)::int from public.backgrounds),     8, 'catalog: 8 backgrounds');
 select is((select count(*)::int from public.decorations),    24, 'catalog: 24 ornaments');
 select is((select count(*)::int from public.wish_designs),    3, 'catalog: 3 wish card designs');
-select is((select count(*)::int from public.music_tracks),    5, 'catalog: 5 music tracks');
+select is((select count(*)::int from public.music_tracks),    9, 'catalog: 5 Everwish tracks + 4 carols');
 
 -- =============================================================================
 -- 2. Users / profiles

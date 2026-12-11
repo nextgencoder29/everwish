@@ -129,7 +129,8 @@ describe("public tree page", () => {
     await page.waitForFunction(() => ["playing", "blocked", "idle", "paused"].includes(document.querySelector('[data-testid="music-player"]')?.dataset.status), null, { timeout: 15000 });
     if ((await musicPlayer.getAttribute("data-status")) !== "playing") await musicPlayer.getByTestId("music-toggle").click();
     await page.locator('[data-testid="music-player"][data-status="playing"]').waitFor({ timeout: 15000 });
-    for (const file of ["everwish_theme", "winter_night", "cozy_fireplace", "magical_christmas", "soft_piano_wish"]) {
+    for (const file of ["everwish_theme", "winter_night", "cozy_fireplace", "magical_christmas", "soft_piano_wish",
+      "jingle_bells", "silent_night", "we_wish_you_a_merry_christmas", "deck_the_halls"]) {
       for (const [ext, type] of [["mp3", "audio/mpeg"], ["ogg", "audio/ogg"]]) {
         const res = await fetch(`${BASE}/audio/${file}.${ext}`);
         assert.equal(res.status, 200, `${file}.${ext} is served`);

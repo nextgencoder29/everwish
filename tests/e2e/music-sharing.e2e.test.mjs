@@ -154,7 +154,7 @@ describe("music player", () => {
     await player.getByRole("button", { name: "Play Winter Night" }).click();
     await status(page, "playing");
 
-    // Next / previous within the playlist (Everwish Favourites: theme, winter, cozy, magical, piano)
+    // Next / previous within the playlist (Everwish Favourites: theme, winter, cozy, magical, piano, then the carols)
     await player.getByTestId("music-next").click();
     await page.waitForFunction(() => document.querySelector('[data-testid="music-player"]:not([hidden])')?.dataset.track === "cozy-fireplace");
     await status(page, "playing");
@@ -164,7 +164,7 @@ describe("music player", () => {
     // Playlists and track selection
     await player.getByTestId("music-tracks-toggle").click();
     assert.equal(await player.getByRole("radio", { name: "Everwish Favourites" }).getAttribute("aria-checked"), "true");
-    assert.equal(await player.getByTestId("music-tracks").getByRole("listitem").count(), 5);
+    assert.equal(await player.getByTestId("music-tracks").getByRole("listitem").count(), 9);
     await player.getByRole("radio", { name: "Magical Night" }).click();
     assert.equal(await player.getAttribute("data-playlist"), "magical-night");
     assert.equal(await player.getAttribute("data-track"), "winter-night", "the song playing stays when it's in the new playlist");
@@ -231,9 +231,9 @@ describe("music player", () => {
     // loop off on the last track: stops
     await player.getByTestId("music-loop").click();
     await player.getByTestId("music-tracks-toggle").click();
-    await player.getByTestId("music-track-soft-piano-wish").click();
+    await player.getByTestId("music-track-deck-the-halls").click();
     await page.waitForFunction(() => ["idle", "paused"].includes(document.querySelector('[data-testid="music-player"]')?.dataset.status), null, { timeout: 8000 });
-    assert.equal(await player.getAttribute("data-track"), "soft-piano-wish");
+    assert.equal(await player.getAttribute("data-track"), "deck-the-halls");
     await context.close();
   });
 
@@ -249,7 +249,8 @@ describe("music player", () => {
     assert.equal(await player.getByTestId("music-track-winter-night").getByText("Not uploaded").count(), 1);
     await some.context.close();
 
-    const none = await visitor({ missing: ["everwish-theme", "winter-night", "cozy-fireplace", "magical-christmas", "soft-piano-wish"] });
+    const none = await visitor({ missing: ["everwish-theme", "winter-night", "cozy-fireplace", "magical-christmas", "soft-piano-wish",
+      "jingle-bells", "silent-night", "we-wish-you-a-merry-christmas", "deck-the-halls"] });
     await open(none.page, tree.path);
     await status(none.page, "unavailable");
     await playerOf(none.page).getByTestId("music-toggle").click();

@@ -286,6 +286,156 @@ TRACKS = {
 }
 
 
+# ---------- Christmas carols ----------
+# Traditional melodies in the public domain (Jingle Bells, 1857; Silent Night, 1818;
+# We Wish You a Merry Christmas and Deck the Halls, traditional). The arrangements
+# below are Everwish's own. Notes are written as "F#5" (name + octave) or "R" (rest),
+# each with its length in beats; one chord per bar, or several as (root, quality, beats).
+
+def _pitch(note: str) -> int | None:
+    return None if note == "R" else midi(note[:-1], int(note[-1]))
+
+
+def _bars(*rows: str) -> list[tuple[str, float]]:
+    out = []
+    for row in rows:
+        for item in row.split():
+            note, beats = item.split(":")
+            out.append((note, float(beats)))
+    return out
+
+
+def shaker(bpb: int, level: float = 0.05):
+    def play(track: Track, t0: float, beat: float, notes, rng) -> None:
+        for i in range(bpb * 2):
+            length = int(0.06 * SR)
+            n = rng.standard_normal(length)
+            n = n - np.convolve(n, np.ones(4) / 4, mode="same")
+            track.add(n * np.exp(-np.linspace(0, 8, length)) * (level if i % 2 else level / 2), t0 + i * beat * 0.5, pan=0.4)
+    return play
+
+
+def arrange(*, tune, chords, bpb: int, bpm: float, passes, comp: str, pad_on: bool, extra=None,
+            reverb=(0.3, 2.6), seed: int = 1) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    beat = 60 / bpm
+    total = sum(b for _, b in tune)
+    assert abs(total - len(chords) * bpb) < 1e-6, f"tune has {total} beats, chords cover {len(chords) * bpb}"
+    track = Track(len(passes) * total * beat)
+    for p, (lead, shift, vel) in enumerate(passes):
+        off = p * total * beat
+        at = off
+        for note, beats in tune:
+            m = _pitch(note)
+            if m is not None:
+                jitter = rng.uniform(-0.006, 0.006)
+                track.add(lead(hz(m + shift), beats * beat * 0.92, vel * (0.9 + 0.2 * rng.random())), max(0.0, at + jitter), pan=0.12)
+            at += beats * beat
+        for bar, spec in enumerate(chords):
+            t0 = off + bar * bpb * beat
+            parts = spec if isinstance(spec, list) else [(*spec, bpb)]
+            start = t0
+            for root, quality, beats in parts:
+                notes = chord_notes(root, quality, 3)
+                span = beats * beat
+                track.add(soft_bass(hz(notes[0] - 12), span * 0.9, 0.55), start)
+                if comp == "bounce":  # bass on the beat, chords off it
+                    for i in range(int(beats)):
+                        if i % 2 == 1 or beats == 1:
+                            for j, n in enumerate(notes[:3]):
+                                track.add(piano(hz(n + 12), beat * 0.45, 0.2), start + i * beat + j * 0.008, pan=-0.3)
+                    if beats >= 4:
+                        track.add(soft_bass(hz(notes[2] - 12), beat * 0.9, 0.45), start + 2 * beat)
+                elif comp == "waltz":  # oom-pah-pah
+                    for i in range(1, int(beats)):
+                        for j, n in enumerate(notes[1:3]):
+                            track.add(piano(hz(n + 12), beat * 0.7, 0.18), start + i * beat + j * 0.01, pan=-0.3)
+                elif comp == "broken":  # gentle rolling eighths
+                    order = [notes[0], notes[1] + 12, notes[2], notes[1] + 12, notes[2] + 12, notes[1] + 12]
+                    for i in range(int(beats * 2)):
+                        track.add(piano(hz(order[i % len(order)]), beat * 0.6, 0.18), start + i * beat / 2, pan=-0.3)
+                if pad_on:
+                    for n in notes:
+                        track.add(pad(hz(n + 12), span, 0.3), start, pan=rng.uniform(-0.5, 0.5))
+                if extra:
+                    extra(track, start, beat, notes, rng)
+                start += span
+    track.reverb(*reverb, seed=seed)
+    return track.master()
+
+
+JINGLE_BELLS = dict(
+    bpb=4, bpm=128, comp="bounce", pad_on=False, seed=101, reverb=(0.22, 2.0),
+    tune=_bars(
+        # verse
+        "D4:1 B4:1 A4:1 G4:1", "D4:3 D4:.5 D4:.5", "D4:1 B4:1 A4:1 G4:1", "E4:4",
+        "E4:1 C5:1 B4:1 A4:1", "F#4:4", "D5:1 D5:1 C5:1 A4:1", "B4:4",
+        "D4:1 B4:1 A4:1 G4:1", "D4:3 D4:.5 D4:.5", "D4:1 B4:1 A4:1 G4:1", "E4:3 E4:1",
+        "E4:1 C5:1 B4:1 A4:1", "D5:1 D5:1 D5:1 D5:1", "E5:1 D5:1 C5:1 A4:1", "G4:2 D5:2",
+        # chorus
+        "B4:1 B4:1 B4:2", "B4:1 B4:1 B4:2", "B4:1 D5:1 G4:1.5 A4:.5", "B4:4",
+        "C5:1 C5:1 C5:1.5 C5:.5", "C5:1 B4:1 B4:1 B4:.5 B4:.5", "B4:1 A4:1 A4:1 B4:1", "A4:2 D5:2",
+        "B4:1 B4:1 B4:2", "B4:1 B4:1 B4:2", "B4:1 D5:1 G4:1.5 A4:.5", "B4:4",
+        "C5:1 C5:1 C5:1.5 C5:.5", "C5:1 B4:1 B4:1 B4:.5 B4:.5", "D5:1 D5:1 C5:1 A4:1", "G4:4"),
+    chords=[("G", "maj")] * 3 + [("C", "maj"), ("A", "min"), ("D", "maj"), ("D", "dom7"), ("G", "maj")]
+           + [("G", "maj")] * 3 + [("C", "maj"), ("A", "min"), ("D", "maj"), ("D", "dom7"), ("G", "maj")]
+           + [("G", "maj")] * 4 + [("C", "maj"), ("G", "maj"), ("A", "dom7"), ("D", "dom7")]
+           + [("G", "maj")] * 4 + [("C", "maj"), ("G", "maj"), ("D", "dom7"), ("G", "maj")],
+    passes=[(bell, 0, 0.6), (music_box, 12, 0.6)],
+    extra=shaker(4),
+)
+
+SILENT_NIGHT = dict(
+    bpb=3, bpm=84, comp="broken", pad_on=True, seed=103, reverb=(0.4, 3.6),
+    tune=_bars(
+        "G4:1.5 A4:.5 G4:1", "E4:3", "G4:1.5 A4:.5 G4:1", "E4:3",
+        "D5:2 D5:1", "B4:3", "C5:2 C5:1", "G4:3",
+        "A4:2 A4:1", "C5:1.5 B4:.5 A4:1", "G4:1.5 A4:.5 G4:1", "E4:3",
+        "A4:2 A4:1", "C5:1.5 B4:.5 A4:1", "G4:1.5 A4:.5 G4:1", "E4:3",
+        "D5:2 D5:1", "F5:1.5 D5:.5 B4:1", "C5:3", "E5:3",
+        "C5:1 G4:1 E4:1", "G4:1.5 F4:.5 D4:1", "C4:3", "R:3"),
+    chords=[("C", "maj")] * 4 + [("G", "maj"), ("G", "dom7"), ("C", "maj"), ("C", "maj")]
+           + [("F", "maj"), ("F", "maj"), ("C", "maj"), ("C", "maj")] * 2
+           + [("G", "maj"), ("G", "dom7"), ("C", "maj"), ("C", "maj"), ("C", "maj"), ("G", "dom7"), ("C", "maj"), ("C", "maj")],
+    passes=[(piano, 0, 0.7), (bell, 12, 0.55)],
+    extra=twinkle,
+)
+
+WE_WISH = dict(
+    bpb=3, bpm=138, comp="waltz", pad_on=False, seed=107, reverb=(0.25, 2.2),
+    tune=_bars(
+        "G4:1 G4:.5 A4:.5 G4:.5 F#4:.5", "E4:1 E4:1 E4:1", "A4:1 A4:.5 B4:.5 A4:.5 G4:.5", "F#4:1 D4:1 D4:1",
+        "B4:1 B4:.5 C5:.5 B4:.5 A4:.5", "G4:1 E4:1 D4:.5 D4:.5", "E4:1 A4:1 F#4:1", "G4:2 D4:1",
+        "G4:1 G4:1 G4:1", "F#4:2 F#4:1", "G4:1 F#4:1 E4:1", "D4:2 A4:1",
+        "B4:1 A4:1 G4:1", "D5:1 D4:1 D4:.5 D4:.5", "E4:1 A4:1 F#4:1", "G4:2 D4:1"),
+    chords=[("G", "maj"), ("C", "maj"), ("A", "dom7"), ("D", "maj"), ("B", "dom7"), ("E", "min"), ("D", "dom7"), ("G", "maj"),
+            ("G", "maj"), ("D", "maj"), ("C", "maj"), ("D", "maj"), ("G", "maj"), ("G", "maj"), ("D", "dom7"), ("G", "maj")],
+    passes=[(music_box, 12, 0.6), (piano, 0, 0.7), (bell, 0, 0.6), (music_box, 12, 0.6)],
+    extra=shaker(3, 0.035),
+)
+
+DECK_THE_HALLS = dict(
+    bpb=4, bpm=116, comp="bounce", pad_on=False, seed=109, reverb=(0.25, 2.4),
+    tune=_bars(
+        "D5:1.5 C5:.5 B4:1 A4:1", "G4:1 A4:1 B4:1 G4:1", "A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 A4:.5", "G4:1 F#4:1 G4:2",
+        "D5:1.5 C5:.5 B4:1 A4:1", "G4:1 A4:1 B4:1 G4:1", "A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 A4:.5", "G4:1 F#4:1 G4:2",
+        "A4:1.5 B4:.5 C5:1 A4:1", "B4:1.5 C5:.5 D5:1 A4:1", "B4:.5 C#5:.5 D5:1 E5:.5 F#5:.5 G5:1", "F#5:1 E5:1 D5:2",
+        "D5:1.5 C5:.5 B4:1 A4:1", "G4:1 A4:1 B4:1 G4:1", "E5:.5 E5:.5 E5:.5 E5:.5 D5:1.5 C5:.5", "B4:1 A4:1 G4:2"),
+    chords=[("G", "maj"), ("G", "maj"), ("D", "dom7"), [("D", "dom7", 2), ("G", "maj", 2)]] * 2
+           + [("A", "min"), ("G", "maj"), [("A", "dom7", 2), ("E", "min", 2)], ("D", "maj"),
+              ("G", "maj"), ("G", "maj"), ("C", "maj"), [("D", "dom7", 2), ("G", "maj", 2)]],
+    passes=[(piano, 0, 0.7), (bell, 0, 0.6), (music_box, 12, 0.6)],
+    extra=shaker(4, 0.04),
+)
+
+CAROLS = {
+    "jingle_bells": JINGLE_BELLS,
+    "silent_night": SILENT_NIGHT,
+    "we_wish_you_a_merry_christmas": WE_WISH,
+    "deck_the_halls": DECK_THE_HALLS,
+}
+
+
 def write_wav(path: str, stereo: np.ndarray) -> None:
     data = (np.clip(stereo, -1, 1) * 32767).astype("<i2")
     with wave.open(path, "wb") as w:
@@ -299,10 +449,12 @@ def main() -> None:
     os.makedirs(OUT, exist_ok=True)
     only = set(sys.argv[1:])
     with tempfile.TemporaryDirectory() as tmp:
-        for name, spec in TRACKS.items():
+        jobs = [(n, lambda n=n, s=s: compose(n, **s)) for n, s in TRACKS.items()]
+        jobs += [(n, lambda s=s: arrange(**s)) for n, s in CAROLS.items()]
+        for name, build in jobs:
             if only and name not in only:
                 continue
-            audio = compose(name, **spec)
+            audio = build()
             wav = os.path.join(tmp, f"{name}.wav")
             write_wav(wav, audio)
             meta = ["-metadata", f"title={name.replace('_', ' ').title()}", "-metadata", "artist=Everwish"]

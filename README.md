@@ -92,8 +92,9 @@ cp .env.example .env.local
 - `npm run db:reset` rebuilds the local database from them.
 - `npm run db:types` regenerates `src/types/database.ts` after a schema change.
 
-**Music files:** five original tracks, composed in code by
-`scripts/compose-music.py` (no samples, no third-party music), are in
+**Music files:** five original tracks and four Christmas carols (public-domain
+melodies in Everwish's own arrangements), all made in code by
+`scripts/compose-music.py` (no samples, no third-party music or recordings), are in
 `public/audio/`. To use your own recordings instead, replace the files and keep
 the names listed in [docs/MUSIC_AND_SHARING.md](docs/MUSIC_AND_SHARING.md).
 
@@ -203,7 +204,7 @@ track lengths and missing files.
    curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://<your-domain>/api/jobs/notifications
    ```
 
-5. **Music.** The five tracks in `public/audio/` deploy with the site. Replace them
+5. **Music.** The nine tracks in `public/audio/` deploy with the site. Replace them
    with your own recordings at any time (same file names) and redeploy.
 
 ### 3. After the first deploy

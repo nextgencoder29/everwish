@@ -21,6 +21,20 @@ script again produces the same files.
 | Magical Christmas | D major, music box with a light shaker | 1:14 |
 | Soft Piano Wish | G major, solo piano | 1:53 |
 
+### Christmas carols
+
+Four traditional carols whose melodies are in the public domain, arranged for
+Everwish in the same script (the arrangements and recordings are Everwish's own).
+They are in their own **Christmas Carols** playlist, and in Everwish Favourites.
+Jingle Bells is also in Magical Night.
+
+| Track | Arrangement | Length |
+|---|---|---|
+| Jingle Bells (1857) | Bells, then music box; bouncy piano and a sleigh shaker | 2:00 |
+| Deck the Halls (traditional) | Piano, bells, then music box, with a light shaker | 1:39 |
+| We Wish You a Merry Christmas (traditional) | A waltz: music box, piano and bells | 1:24 |
+| Silent Night (1818) | Slow: piano, then bells, over rolling chords and pads | 1:43 |
+
 To use your own recordings, replace the files and keep these exact names (both
 formats; browsers use OGG where they can, MP3 otherwise):
 
@@ -31,12 +45,17 @@ formats; browsers use OGG where they can, MP3 otherwise):
 | Cozy Fireplace | `public/audio/cozy_fireplace.mp3`, `public/audio/cozy_fireplace.ogg` |
 | Magical Christmas | `public/audio/magical_christmas.mp3`, `public/audio/magical_christmas.ogg` |
 | Soft Piano Wish | `public/audio/soft_piano_wish.mp3`, `public/audio/soft_piano_wish.ogg` |
+| Jingle Bells | `public/audio/jingle_bells.mp3`, `public/audio/jingle_bells.ogg` |
+| Silent Night | `public/audio/silent_night.mp3`, `public/audio/silent_night.ogg` |
+| We Wish You a Merry Christmas | `public/audio/we_wish_you_a_merry_christmas.mp3`, `public/audio/we_wish_you_a_merry_christmas.ogg` |
+| Deck the Halls | `public/audio/deck_the_halls.mp3`, `public/audio/deck_the_halls.ogg` |
 
-Only Everwish's own music goes in the catalog: no third-party copyrighted music.
+Only Everwish's own music and public-domain melodies in Everwish's own
+arrangements go in the catalog: no third-party copyrighted music or recordings.
 If a file is missing, the player says
 "Music unavailable: the audio file hasn't been uploaded yet." and skips that track
-when playing a playlist. Optionally fill `music_tracks.duration_sec` so the track
-list shows lengths before a song loads.
+when playing a playlist. `music_tracks.duration_sec` holds each track's length, so
+the track list shows it before a song loads.
 
 ## Music player
 
