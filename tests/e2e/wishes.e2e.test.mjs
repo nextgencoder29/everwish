@@ -363,3 +363,33 @@ describe("wish system: visitor to owner", () => {
     await signedOut.context.close();
   });
 });
+
+describe("wish times in the owner's own time zone", () => {
+  before(async () => {
+    browser ??= await chromium.launch();
+  });
+
+  test("a wish written at 20:25 UTC shows as 1:55 AM the next day in India", async () => {
+    const owner = await account("Ivy");
+    const writer = await account("Leo");
+    const slug = await publish(owner, `zone${uid()}`.slice(0, 20));
+    const [tree] = await rest(`/rest/v1/trees?slug=eq.${slug}&select=id`);
+    const [wish] = await rest("/rest/v1/wishes", {
+      method: "POST",
+      body: { tree_id: tree.id, position: 0, decoration_id: "bauble-red", design_id: "holly", identity_mode: "secret", created_at: "2026-12-11T20:25:00Z" },
+    });
+    await rest("/rest/v1/wish_contents", { method: "POST", body: { wish_id: wish.id, author_id: writer.id, message: "Snow soon" } });
+
+    const context = await browser.newContext({ viewport: { width: 1280, height: 950 }, timezoneId: "Asia/Kolkata", locale: "en-US" });
+    const page = await context.newPage();
+    await signIn(page, owner.email, `/t/${slug}/wishes`);
+    await page.waitForURL(`${BASE}/t/${slug}/wishes`);
+    // A fresh load, as when the owner opens or refreshes the page: server HTML, then hydration.
+    await page.reload();
+    const time = page.getByTestId("owner-wish-time").first();
+    await time.waitFor();
+    await page.waitForFunction(() => document.querySelector('[data-testid="owner-wish-time"]')?.textContent?.includes("1:55"));
+    assert.equal((await time.innerText()).trim(), "December 12, 2026 at 1:55 AM");
+    await context.close();
+  });
+});

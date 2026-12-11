@@ -2,25 +2,26 @@
 
 import { MotionConfig, motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+
+const noSubscribe = () => () => {};
 
 /**
- * A date in the visitor's own locale and time zone. The server renders the UTC
- * date; the browser re-renders it locally (the two may differ near midnight).
+ * A date in the visitor's own locale and time zone. The server (and the first
+ * hydration pass) renders UTC; right after hydration React re-renders with the
+ * browser's zone. A plain `typeof window` check is not enough: hydration keeps
+ * the server's text, so the date would stay in UTC.
  */
 export function LocalDate({ iso, withTime = false }: { iso: string; withTime?: boolean }) {
+  const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
   const date = new Date(iso);
   const options: Intl.DateTimeFormatOptions = withTime
     ? { month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }
     : { month: "long", day: "numeric", year: "numeric" };
-  const text = typeof window === "undefined"
-    ? date.toLocaleDateString("en-US", { ...options, timeZone: "UTC" })
-    : date.toLocaleDateString(undefined, options);
-  return (
-    <time dateTime={iso} suppressHydrationWarning>
-      {text}
-    </time>
-  );
+  const text = inBrowser
+    ? date.toLocaleString(undefined, options)
+    : date.toLocaleString("en-US", { ...options, timeZone: "UTC" });
+  return <time dateTime={iso}>{text}</time>;
 }
 
 /** Honours the visitor's "reduce motion" setting for every animation below it. */
