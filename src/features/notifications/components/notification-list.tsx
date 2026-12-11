@@ -43,7 +43,7 @@ export function NotificationList({ items }: { items: NotificationItem[] }) {
               data-testid="notification-item"
               data-type={n.type}
               data-unread={unread || undefined}
-              className={cn("flex gap-3 rounded-xl border px-4 py-3", unread ? "border-gold-muted/50 bg-night-850" : "border-white/5 bg-night-900/60")}
+              className={cn("flex gap-3 rounded-xl border px-4 py-3", unread ? "border-gold-muted/50 bg-night-850" : "border-line bg-night-900/60")}
             >
               <span className="mt-0.5 text-gold-300 [&_svg]:size-5" aria-hidden>
                 {ICON[n.type]}
@@ -94,7 +94,7 @@ export function MarkAllReadButton({ disabled }: { disabled: boolean }) {
       type="button"
       disabled={disabled || pending}
       onClick={() => start(async () => void (await markNotificationsRead()))}
-      className="h-10 rounded-full border border-white/15 bg-night-850 px-4 text-[15px] text-snow transition hover:border-gold-muted disabled:opacity-40"
+      className="h-10 rounded-full border border-line bg-night-850 px-4 text-[15px] text-snow transition hover:border-gold-muted disabled:opacity-40"
       data-testid="mark-all-read"
     >
       Mark all as read

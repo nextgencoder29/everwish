@@ -242,7 +242,7 @@ export function WishComposer(props: WishComposerProps) {
                           className={cn(
                             "flex w-full items-center gap-4 rounded-xl border bg-night-850 p-4 text-left transition",
                             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300",
-                            field.value ? "border-gold-400 shadow-gold-glow" : "border-white/12 hover:border-gold-muted",
+                            field.value ? "border-gold-400 shadow-gold-glow" : "border-line hover:border-gold-muted",
                           )}
                         >
                           <VenetianMask className="size-6 shrink-0 text-gold-300" aria-hidden />
@@ -256,7 +256,7 @@ export function WishComposer(props: WishComposerProps) {
                             aria-hidden
                             className={cn(
                               "relative h-7 w-12 shrink-0 rounded-full transition-colors",
-                              field.value ? "bg-gold-400" : "bg-white/15",
+                              field.value ? "bg-gold-400" : "bg-night-800/70",
                             )}
                           >
                             <span
@@ -293,7 +293,7 @@ export function WishComposer(props: WishComposerProps) {
                         className={cn(
                           "block w-full resize-y rounded-xl border bg-night-850 px-4 py-3 text-[17px] leading-relaxed text-snow outline-none transition placeholder:text-fog",
                           "focus:border-gold-300 focus:shadow-ring-glow",
-                          errors.message ? "border-danger/70" : "border-white/12",
+                          errors.message ? "border-danger/70" : "border-line",
                         )}
                         {...register("message")}
                       />
@@ -303,7 +303,7 @@ export function WishComposer(props: WishComposerProps) {
                         </p>
                       ) : null}
                     </div>
-                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/12 bg-night-850 p-4">
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-night-850 p-4">
                       <input type="checkbox" className="mt-1 size-4 accent-[#fed072]" data-testid="wish-public" {...register("isPublic")} />
                       <span>
                         <span className="block text-[16px] text-snow">Let everyone read it once it opens on Christmas Day</span>
@@ -321,7 +321,7 @@ export function WishComposer(props: WishComposerProps) {
                         {designs.map((d) => (
                           <label
                             key={d.id}
-                            className="group relative cursor-pointer rounded-xl border border-white/8 bg-night-850 p-2 transition has-[:checked]:border-gold-400 has-[:checked]:shadow-gold-glow has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-300"
+                            className="group relative cursor-pointer rounded-xl border border-line bg-night-850 p-2 transition has-[:checked]:border-gold-400 has-[:checked]:shadow-gold-glow has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-300"
                           >
                             <input type="radio" value={d.id} className="sr-only" aria-label={d.name} {...register("designId")} />
                             <span
@@ -466,13 +466,13 @@ function PaperPreview({
 
 function Summary({ label, children, onEdit }: { label: string; children: React.ReactNode; onEdit?: () => void }) {
   return (
-    <div className="flex items-start justify-between gap-2 rounded-xl border border-white/8 bg-night-850 px-4 py-3">
+    <div className="flex items-start justify-between gap-2 rounded-xl border border-line bg-night-850 px-4 py-3">
       <div>
         <dt className="text-sm text-fog">{label}</dt>
         <dd className="mt-0.5 text-snow">{children}</dd>
       </div>
       {onEdit ? (
-        <button type="button" onClick={onEdit} aria-label={`Edit: ${label}`} className="rounded-full p-1.5 text-gold-300 hover:bg-white/5">
+        <button type="button" onClick={onEdit} aria-label={`Edit: ${label}`} className="rounded-full p-1.5 text-gold-300 hover:bg-night-800/70">
           <Pencil className="size-4" aria-hidden />
         </button>
       ) : null}

@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand/brand-mark";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useTransition } from "react";
@@ -206,9 +207,7 @@ export function TreeEditor({ slug, title, username, catalog, initialConfig, init
         >
           <ArrowLeft className="size-4" aria-hidden /> Back to tree
         </Link>
-        <div className="relative ml-2 hidden h-8 w-36 sm:block">
-          <Image src="/assets/brand/logo-horizontal.png" alt="Everwish" fill sizes="144px" className="object-contain object-left" />
-        </div>
+        <BrandMark size="sm" className="ml-2 hidden sm:inline-flex" />
         <span className="flex-1" />
         <span data-testid="editor-status" aria-live="polite" className="flex items-center gap-1.5 text-sm text-fog">
           {saving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : dirty ? null : <CloudCheck className="size-4 text-gold-300" aria-hidden />}
@@ -315,7 +314,7 @@ export function TreeEditor({ slug, title, username, catalog, initialConfig, init
                         title={d.kind === "topper" ? `${d.name} (topper)` : d.name}
                         disabled={count >= LIMITS.maxDecorations && d.kind !== "topper"}
                         onClick={() => dispatch({ type: "add", decorationId: d.id })}
-                        className="relative flex aspect-square items-center justify-center rounded-xl border border-white/8 bg-night-850 p-2 transition hover:border-gold-muted focus-visible:outline-2 focus-visible:outline-gold-300 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="relative flex aspect-square items-center justify-center rounded-xl border border-line bg-night-850 p-2 transition hover:border-gold-muted focus-visible:outline-2 focus-visible:outline-gold-300 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <span className="relative block size-[78%]">
                           <Image src={d.image} alt="" fill sizes="64px" className="object-contain" />
@@ -442,7 +441,7 @@ export function TreeEditor({ slug, title, username, catalog, initialConfig, init
 
               {tab === "history" ? (
                 <Panel icon={<History />} title="Saved versions" hint="last 20 saves">
-                  <ol className="divide-y divide-white/6 rounded-xl border border-white/8 bg-night-850" data-testid="history-list">
+                  <ol className="divide-y divide-line rounded-xl border border-line bg-night-850" data-testid="history-list">
                     {history.map((h) => (
                       <li key={h.version} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
                         <div className="min-w-0 flex-1">

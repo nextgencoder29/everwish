@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { BrandMark } from "@/components/brand/brand-mark";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Activity, Flag, Gauge, ScrollText, ShieldAlert, Star, TreePine, Users } from "lucide-react";
@@ -62,8 +62,8 @@ async function Guarded({
     <div className="space-y-6" data-testid="admin" data-role={role}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Link href="/" aria-label="Everwish home" className="relative block h-9 w-36">
-            <Image src="/assets/brand/logo-horizontal.png" alt="Everwish" fill sizes="144px" className="object-contain object-left" priority />
+          <Link href="/" aria-label="Everwish home">
+            <BrandMark />
           </Link>
           <span className="flex items-center gap-1.5 rounded-full border border-gold-muted px-3 py-1 text-[13px] text-gold-100">
             <Activity className="size-3.5" aria-hidden /> {role === "admin" ? "Admin" : "Moderator"}
@@ -84,7 +84,7 @@ async function Guarded({
             aria-current={s.key === section ? "page" : undefined}
             className={cn(
               "inline-flex h-9 items-center gap-2 rounded-full border px-4 text-[15px] transition [&_svg]:size-4 [&_svg]:text-gold-300",
-              s.key === section ? "border-gold-300 bg-night-850 text-snow" : "border-white/10 text-mist hover:border-gold-muted hover:text-snow",
+              s.key === section ? "border-gold-300 bg-night-850 text-snow" : "border-line text-mist hover:border-gold-muted hover:text-snow",
             )}
             data-testid={`admin-nav-${s.key}`}
           >

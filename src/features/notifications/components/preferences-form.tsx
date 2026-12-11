@@ -77,7 +77,7 @@ export function PreferencesForm({ initial, hasEmail, showOnLeaderboards }: { ini
                 data-testid={`pref-new-wish-email-${o.value}`}
                 className={cn(
                   "h-9 rounded-full border px-4 text-[14px] transition disabled:opacity-40",
-                  prefs.newWishEmail === o.value ? "border-gold-300 bg-night-850 text-snow" : "border-white/10 text-mist hover:border-gold-muted",
+                  prefs.newWishEmail === o.value ? "border-gold-300 bg-night-850 text-snow" : "border-line text-mist hover:border-gold-muted",
                 )}
               >
                 {o.label}
@@ -87,7 +87,7 @@ export function PreferencesForm({ initial, hasEmail, showOnLeaderboards }: { ini
         </div>
       </section>
 
-      <section className="space-y-4 border-t border-white/10 pt-5">
+      <section className="space-y-4 border-t border-line pt-5">
         <h3 className="text-[17px] text-gold-100">Christmas Day</h3>
         <Switch
           checked={prefs.christmasInApp}
@@ -105,7 +105,7 @@ export function PreferencesForm({ initial, hasEmail, showOnLeaderboards }: { ini
         />
       </section>
 
-      <section className="space-y-4 border-t border-white/10 pt-5">
+      <section className="space-y-4 border-t border-line pt-5">
         <h3 className="text-[17px] text-gold-100">Reports</h3>
         <Switch
           checked={prefs.reportUpdatesInApp}
@@ -115,7 +115,7 @@ export function PreferencesForm({ initial, hasEmail, showOnLeaderboards }: { ini
         />
       </section>
 
-      <section className="space-y-4 border-t border-white/10 pt-5">
+      <section className="space-y-4 border-t border-line pt-5">
         <h3 className="text-[17px] text-gold-100">Privacy</h3>
         <Switch
           checked={onBoards}

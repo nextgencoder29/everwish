@@ -19,7 +19,7 @@ export function AdminHeader({ title, children }: { title: string; children?: Rea
 export function StatTile({ label, value, sub, testId }: { label: string; value: number; sub?: string; testId?: string }) {
   return (
     <div className="rounded-2xl border border-line bg-night-900/90 p-4" data-testid={testId}>
-      <p className="text-[13px] tracking-wide text-fog uppercase">{label}</p>
+      <p className="eyebrow text-[11px] text-fog">{label}</p>
       <p className="text-[30px] leading-tight font-semibold text-snow tabular-nums" data-testid={testId ? `${testId}-value` : undefined}>
         {value.toLocaleString("en-US")}
       </p>
@@ -56,11 +56,11 @@ export function ListFilters({
             name="q"
             defaultValue={q}
             placeholder={placeholder}
-            className="h-10 w-full rounded-full border border-white/15 bg-night-850 pr-4 pl-9 text-[15px] text-snow placeholder:text-fog focus:border-gold-300 focus:outline-none"
+            className="h-10 w-full rounded-full border border-line bg-night-850 pr-4 pl-9 text-[15px] text-snow placeholder:text-fog focus:border-gold-300 focus:outline-none"
             data-testid="admin-search"
           />
         </label>
-        <button type="submit" className="h-10 rounded-full border border-white/15 px-4 text-[15px] text-snow hover:border-gold-muted">
+        <button type="submit" className="h-10 rounded-full border border-line px-4 text-[15px] text-snow hover:border-gold-muted">
           Search
         </button>
       </form>
@@ -77,7 +77,7 @@ export function ListFilters({
               aria-current={status === s.value ? "page" : undefined}
               className={cn(
                 "inline-flex h-8 items-center rounded-full border px-3 text-[14px]",
-                status === s.value ? "border-gold-300 bg-night-850 text-snow" : "border-white/10 text-mist hover:text-snow",
+                status === s.value ? "border-gold-300 bg-night-850 text-snow" : "border-line text-mist hover:text-snow",
               )}
               data-testid={`filter-${s.value}`}
             >
@@ -94,7 +94,7 @@ export function Table({ head, children, testId, empty }: { head: string[]; child
   return (
     <div className="overflow-x-auto rounded-2xl border border-line bg-night-900/90">
       <table className="w-full min-w-[720px] text-left text-[14px]" data-testid={testId}>
-        <thead className="border-b border-line text-[12px] tracking-wide text-fog uppercase">
+        <thead className="eyebrow border-b border-line text-[11px] text-fog">
           <tr>
             {head.map((h) => (
               <th key={h} scope="col" className="px-4 py-3 font-medium">
@@ -120,7 +120,7 @@ export function Table({ head, children, testId, empty }: { head: string[]; child
 }
 
 const TONE = {
-  neutral: "border-white/15 text-mist",
+  neutral: "border-line text-mist",
   gold: "border-gold-muted text-gold-100",
   danger: "border-danger/50 text-danger",
   ok: "border-ok/40 text-ok",

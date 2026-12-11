@@ -10,7 +10,7 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "prefix"> & {
   counter?: { value: number; max: number };
 };
 
-/** Dark field with gold focus ring, matching the sheet's panels and outline buttons. */
+/** Warm cream field with a red focus ring, as in the owner's template. */
 export const TextField = forwardRef<HTMLInputElement, Props>(function TextField(
   { label, hint, error, prefix, suffix, counter, id, className, ...input },
   ref,
@@ -31,8 +31,8 @@ export const TextField = forwardRef<HTMLInputElement, Props>(function TextField(
       </div>
       <div
         className={cn(
-          "flex h-12 items-center gap-1 rounded-xl border bg-night-850 px-4 transition focus-within:border-gold-300 focus-within:shadow-ring-glow",
-          error ? "border-danger/70" : "border-white/12",
+          "flex h-12 items-center gap-1 rounded-2xl border bg-night-850 px-4 transition focus-within:border-gold-300 focus-within:bg-white focus-within:shadow-ring-glow",
+          error ? "border-danger/70" : "border-line",
         )}
       >
         {prefix ? <span className="text-gold-300">{prefix}</span> : null}
@@ -41,7 +41,7 @@ export const TextField = forwardRef<HTMLInputElement, Props>(function TextField(
           id={inputId}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className="h-full min-w-0 flex-1 bg-transparent text-[17px] text-snow outline-none placeholder:text-fog [color-scheme:dark]"
+          className="h-full min-w-0 flex-1 bg-transparent text-[17px] text-snow outline-none placeholder:text-fog [color-scheme:light]"
           {...input}
         />
         {suffix}

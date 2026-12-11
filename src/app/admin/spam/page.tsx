@@ -42,7 +42,7 @@ export default function AdminSpamPage({ searchParams }: PageProps<"/admin/spam">
                     key={p}
                     href={`/admin/spam?days=${p}`}
                     aria-current={p === days ? "page" : undefined}
-                    className={cn("inline-flex h-8 items-center rounded-full border px-3 text-[14px]", p === days ? "border-gold-300 text-snow" : "border-white/10 text-mist")}
+                    className={cn("inline-flex h-8 items-center rounded-full border px-3 text-[14px]", p === days ? "border-gold-300 text-snow" : "border-line text-mist")}
                   >
                     {p === 1 ? "24 hours" : `${p} days`}
                   </Link>

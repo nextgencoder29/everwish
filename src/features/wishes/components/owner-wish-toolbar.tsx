@@ -42,7 +42,7 @@ export function OwnerWishToolbar({ basePath, query, summary }: { basePath: strin
       <div className="flex flex-col gap-3 sm:flex-row">
         <form
           role="search"
-          className="flex h-12 flex-1 items-center gap-2 rounded-xl border border-white/12 bg-night-850 px-4 transition focus-within:border-gold-300 focus-within:shadow-ring-glow"
+          className="flex h-12 flex-1 items-center gap-2 rounded-xl border border-line bg-night-850 px-4 transition focus-within:border-gold-300 focus-within:shadow-ring-glow"
           onSubmit={(e) => {
             e.preventDefault();
             go({ q: text.trim() });
@@ -65,7 +65,7 @@ export function OwnerWishToolbar({ basePath, query, summary }: { basePath: strin
             </button>
           ) : null}
         </form>
-        <label className="flex h-12 items-center gap-2 rounded-xl border border-white/12 bg-night-850 px-4 text-[15px] text-mist focus-within:border-gold-300">
+        <label className="flex h-12 items-center gap-2 rounded-xl border border-line bg-night-850 px-4 text-[15px] text-mist focus-within:border-gold-300">
           <ArrowDownUp className="size-4 text-gold-300" aria-hidden />
           <span className="sr-only">Sort wishes</span>
           <select
@@ -94,7 +94,7 @@ export function OwnerWishToolbar({ basePath, query, summary }: { basePath: strin
               data-testid={`filter-${f.id}`}
               className={cn(
                 "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[14px] transition-colors",
-                active ? "border-gold-400 bg-gold-400 font-medium text-ink-on-gold" : "border-white/12 text-mist hover:border-gold-muted hover:text-snow",
+                active ? "border-gold-400 bg-gold-400 font-medium text-ink-on-gold" : "border-line text-mist hover:border-gold-muted hover:text-snow",
               )}
             >
               {f.label}

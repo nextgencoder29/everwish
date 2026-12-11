@@ -142,7 +142,7 @@ export function WishOpenerProvider({
         onClick={(e) => e.target === dialog.current && dialog.current?.close()}
         aria-labelledby="wish-dialog-title"
         data-testid="wish-dialog"
-        className="m-auto w-[min(92vw,420px)] overflow-visible bg-transparent p-0 backdrop:bg-night-950/80 backdrop:backdrop-blur-sm open:animate-[dialog-in_220ms_ease-out]"
+        className="m-auto w-[min(92vw,420px)] overflow-visible bg-transparent p-0 backdrop:bg-[#1f1714]/55 backdrop:backdrop-blur-sm open:animate-[dialog-in_220ms_ease-out]"
       >
         {state ? (
           <OpeningSequence

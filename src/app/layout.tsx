@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
-import { Barlow_Semi_Condensed } from "next/font/google";
+import { DM_Mono, Outfit } from "next/font/google";
 import { publicEnv } from "@/lib/env";
 import "./globals.css";
 
-// Closest match to the condensed lettering on the asset-pack sheet (headings, buttons, labels).
-const barlow = Barlow_Semi_Condensed({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-barlow",
-  display: "swap",
-});
+// The owner's red-and-cream template: a round geometric sans for text, small mono capitals for labels.
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap" });
+const dmMono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-dm-mono", display: "swap" });
 
 export const metadata: Metadata = {
   // Absolute links for shared previews (Open Graph images, canonical URLs).
@@ -21,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${barlow.variable} h-full antialiased`}>
+    <html lang="en" className={`${outfit.variable} ${dmMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

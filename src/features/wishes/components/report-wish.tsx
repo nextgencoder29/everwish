@@ -93,7 +93,7 @@ export function ReportWish({ wishId, onOpenChange }: { wishId: string; onOpenCha
           onChange={(e) => setDetails(e.target.value)}
           maxLength={500}
           rows={2}
-          className="mt-1 block w-full rounded-lg border border-white/15 bg-night-950 px-3 py-2 text-[14px] text-snow focus:border-gold-300 focus:outline-none"
+          className="mt-1 block w-full rounded-lg border border-line bg-night-950 px-3 py-2 text-[14px] text-snow focus:border-gold-300 focus:outline-none"
           data-testid="report-details"
         />
       </label>

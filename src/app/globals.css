@@ -1,29 +1,37 @@
 @import "tailwindcss";
 
 /*
- * Everwish design tokens, sampled from the owner's asset-pack sheet (batch 01).
- * Approximate until exact values arrive from the Figma files.
+ * Everwish design tokens: the owner's red-and-cream template (advent-calendar
+ * app mock-ups). Token names are kept from the first theme so every component
+ * follows: "night" = surfaces, "gold" = the red accent, "snow/mist/fog" = ink.
  */
 @theme {
-  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, SFMono-Regular, monospace;
 
-  --color-night-950: #00070f;
-  --color-night-900: #020b14;
-  --color-night-850: #06111c;
-  --color-night-800: #0b1622;
-  --color-line: #1d2733;
-  --color-gold-100: #f9e192;
-  --color-gold-300: #f2d27c;
-  --color-gold-400: #fed072;
-  --color-gold-500: #f8b74e;
-  --color-gold-muted: #8a7c51;
-  --color-ink-on-gold: #1f1606;
-  --color-snow: #fdfdfe;
-  --color-mist: #c9cbd0;
-  --color-fog: #8b9099;
-  --color-paper: #f7f8f3;
-  --color-danger: #f28b82;
-  --color-ok: #9be3a6;
+  /* surfaces: cream page, white cards, warm tints */
+  --color-night-950: #f6f0e6;
+  --color-night-900: #ffffff;
+  --color-night-850: #f8f3eb;
+  --color-night-800: #efe6d8;
+  --color-line: #e8dccb;
+  /* the red accent (buttons, active states, highlights) */
+  --color-gold-100: #9e1621;
+  --color-gold-300: #c8202c;
+  --color-gold-400: #d22a35;
+  --color-gold-500: #a8151f;
+  --color-gold-muted: #dfcfbb;
+  --color-ink-on-gold: #ffffff;
+  /* ink */
+  --color-snow: #1f1714;
+  --color-mist: #5d514a;
+  --color-fog: #8d8178;
+  --color-paper: #ffffff;
+  --color-danger: #c0392b;
+  --color-ok: #23784a;
+  /* the template's deep green (brand badge) and blush (friend banners) */
+  --color-holly: #1f6b4e;
+  --color-blush: #fbe3e3;
 
   /* Festive sign-in look (owner's reference: crimson, cream, ember, pine-teal and gilt) */
   --color-crimson-700: #8e1622;
@@ -37,8 +45,9 @@
   --color-gilt: #e9b766;
   --color-gilt-line: #c98b4a;
 
-  --shadow-gold-glow: 0 0 0 1px rgb(254 208 114 / 0.35), 0 0 18px rgb(248 183 78 / 0.35);
-  --shadow-ring-glow: 0 0 12px rgb(248 183 78 / 0.25);
+  --shadow-gold-glow: 0 10px 24px -6px rgb(200 32 44 / 0.45);
+  --shadow-ring-glow: 0 0 0 3px rgb(200 32 44 / 0.14);
+  --shadow-card: 0 1px 2px rgb(70 35 20 / 0.05), 0 10px 30px -10px rgb(70 35 20 / 0.14);
 
   --animate-twinkle: twinkle 2.4s ease-in-out infinite;
   --animate-snowfall: snowfall linear infinite;
@@ -83,6 +92,14 @@ body {
   background: var(--color-night-950);
   color: var(--color-snow);
   font-family: var(--font-sans);
+}
+
+/* Small monospaced capitals, as on the template ("DOOR 12 · TODAY", "TAP THE DOOR TO OPEN"). */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 @media (prefers-reduced-motion: reduce) {

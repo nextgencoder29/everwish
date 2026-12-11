@@ -98,6 +98,7 @@ export function SignUpForm({ next }: { next?: string }) {
 }
 
 export function SignInForm({ next }: { next?: string }) {
+  const festive = useAuthTone() === "festive";
   const [pending, start] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
   const { register, handleSubmit, setError, formState: { errors } } = useForm<SignInInput>({
@@ -115,7 +116,7 @@ export function SignInForm({ next }: { next?: string }) {
       <Field label="Email" type="email" autoComplete="email" {...register("email")} error={errors.email?.message} />
       <Field label="Password" type="password" autoComplete="current-password" {...register("password")} error={errors.password?.message} />
       <div className="text-right text-sm">
-        <Link href="/forgot-password" className="font-semibold text-gold-300 underline-offset-4 hover:underline">
+        <Link href="/forgot-password" className={`font-semibold underline-offset-4 hover:underline ${festive ? "text-gilt" : "text-gold-300"}`}>
           Forgot password?
         </Link>
       </div>

@@ -39,7 +39,7 @@ export function WizardProgress({
                 <span
                   className={cn(
                     "block h-1.5 rounded-full transition-colors",
-                    s.id === step ? "bg-gold-400 shadow-[0_0_10px_rgb(248_183_78/0.6)]" : done ? "bg-gold-500/80" : "bg-white/10",
+                    s.id === step ? "bg-gold-400 shadow-[0_0_10px_rgb(248_183_78/0.6)]" : done ? "bg-gold-500/80" : "bg-night-800/70",
                   )}
                 />
                 <span

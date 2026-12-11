@@ -78,7 +78,7 @@ export function TreeSettingsForm({
               className={cn(
                 "flex flex-col items-start gap-1 rounded-xl border bg-night-850 px-4 py-3 text-left transition",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300",
-                visibility === o.value ? "border-gold-300 shadow-ring-glow" : "border-white/10 hover:border-gold-muted",
+                visibility === o.value ? "border-gold-300 shadow-ring-glow" : "border-line hover:border-gold-muted",
               )}
             >
               <span className="flex items-center gap-2 text-[15px] text-snow [&_svg]:size-4 [&_svg]:text-gold-300">
@@ -102,7 +102,7 @@ export function TreeSettingsForm({
         />
       </fieldset>
 
-      <div className="border-t border-white/10 pt-5">
+      <div className="border-t border-line pt-5">
         <Switch
           checked={accepting && !suspended}
           onChange={saveAccepting}

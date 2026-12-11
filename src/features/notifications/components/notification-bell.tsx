@@ -80,7 +80,7 @@ export function NotificationBell({ className }: { className?: string }) {
           if (!open) load();
         }}
         data-testid="notification-bell"
-        className="relative inline-flex size-10 items-center justify-center rounded-full border border-white/15 bg-night-850 text-gold-300 transition hover:border-gold-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
+        className="relative inline-flex size-10 items-center justify-center rounded-full border border-line bg-night-850 text-gold-300 transition hover:border-gold-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
       >
         <Bell className="size-5" aria-hidden />
         {data.unread > 0 ? (
@@ -143,7 +143,7 @@ export function NotificationBell({ className }: { className?: string }) {
               })}
             </ul>
           )}
-          <div className="mt-2 flex items-center justify-between border-t border-white/10 px-1 pt-2 text-[14px]">
+          <div className="mt-2 flex items-center justify-between border-t border-line px-1 pt-2 text-[14px]">
             <Link href="/me/notifications" className="text-gold-300 underline-offset-4 hover:underline" onClick={() => setOpen(false)} data-testid="bell-see-all">
               See all
             </Link>

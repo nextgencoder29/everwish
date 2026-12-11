@@ -32,7 +32,7 @@ async function Settings({ params }: Pick<PageProps<"/t/[slug]/settings">, "param
     <>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[15px] tracking-wide text-gold-300 uppercase">Tree settings</p>
+          <p className="eyebrow text-gold-300">Tree settings</p>
           <h1 className="text-[30px] leading-tight font-semibold text-snow" data-testid="settings-heading">{tree.title}</h1>
         </div>
         <ButtonLink href={publicPath} variant="outline" className="h-10 px-4 text-[15px]" icon={<ArrowLeft className="size-4" />}>

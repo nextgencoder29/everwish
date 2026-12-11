@@ -63,12 +63,12 @@ export function OwnerWishRow({ wish, ornament, designImage, ownerName }: Props) 
       aria-label={`Wish from ${sender}`}
       className={cn(
         "rounded-2xl border bg-night-850 p-4 transition-colors sm:p-5",
-        state.pinned ? "border-gold-muted/70" : "border-white/8",
+        state.pinned ? "border-gold-muted/70" : "border-line",
         state.hidden && "opacity-70",
       )}
     >
       <div className="flex gap-4">
-        <div className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-white/8 bg-night-900">
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-line bg-night-900">
           {ornament ? <Image src={ornament.image} alt={ornament.name} width={44} height={44} className="size-11 object-contain" /> : null}
         </div>
 
@@ -103,7 +103,7 @@ export function OwnerWishRow({ wish, ornament, designImage, ownerName }: Props) 
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-white/6 pt-3">
+      <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-line pt-3">
         {pending ? <Loader2 className="mr-auto size-4 animate-spin text-gold-300" aria-label="Saving" /> : null}
         {wish.message !== null ? (
           <ActionButton onClick={() => reader.current?.showModal()} icon={<BookOpen />} label={`Read wish from ${sender}`}>Read</ActionButton>
@@ -135,7 +135,7 @@ export function OwnerWishRow({ wish, ornament, designImage, ownerName }: Props) 
         ref={reader}
         onClick={(e) => e.target === reader.current && reader.current?.close()}
         aria-label={`Wish from ${sender}`}
-        className="m-auto w-[min(92vw,420px)] bg-transparent p-0 backdrop:bg-night-950/75 backdrop:backdrop-blur-sm open:animate-[dialog-in_220ms_ease-out]"
+        className="m-auto w-[min(92vw,420px)] bg-transparent p-0 backdrop:bg-[#1f1714]/55 backdrop:backdrop-blur-sm open:animate-[dialog-in_220ms_ease-out]"
       >
         <div className="mb-3 flex justify-end">
           <RingButton label="Close" size="sm" onClick={() => reader.current?.close()} className="bg-night-900">
@@ -161,7 +161,7 @@ export function OwnerWishRow({ wish, ornament, designImage, ownerName }: Props) 
         ref={confirm}
         aria-labelledby={`delete-${wish.id}`}
         data-testid="confirm-delete"
-        className="m-auto w-[min(92vw,400px)] rounded-2xl border border-line bg-night-900 p-6 text-snow backdrop:bg-night-950/75 backdrop:backdrop-blur-sm open:animate-[dialog-in_220ms_ease-out]"
+        className="m-auto w-[min(92vw,400px)] rounded-2xl border border-line bg-night-900 p-6 text-snow backdrop:bg-[#1f1714]/55 backdrop:backdrop-blur-sm open:animate-[dialog-in_220ms_ease-out]"
       >
         <h2 id={`delete-${wish.id}`} className="text-[20px] font-medium">Delete this wish?</h2>
         <p className="mt-2 text-[15px] text-mist">
@@ -193,7 +193,7 @@ function Badge({ children, icon, tone }: { children: React.ReactNode; icon: Reac
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px]",
-        tone === "gold" ? "bg-gold-400/15 text-gold-300" : "bg-white/8 text-mist",
+        tone === "gold" ? "bg-gold-400/15 text-gold-300" : "bg-night-800/70 text-mist",
       )}
     >
       {icon}
@@ -219,7 +219,7 @@ function ActionButton({
       className={cn(
         "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[14px] transition-colors disabled:opacity-50 [&_svg]:size-4",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300",
-        danger ? "border-danger/40 text-danger hover:bg-danger/10" : "border-white/12 text-mist hover:border-gold-muted hover:text-snow [&_svg]:text-gold-300",
+        danger ? "border-danger/40 text-danger hover:bg-danger/10" : "border-line text-mist hover:border-gold-muted hover:text-snow [&_svg]:text-gold-300",
       )}
       {...props}
     >

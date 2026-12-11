@@ -25,7 +25,7 @@ type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
 /** Tree tile: illustration with its name underneath (as laid out on the sheet). */
 export function TreeTile({ item, ...input }: { item: CatalogItem } & InputProps) {
   return (
-    <label className={cn(tileBase, "border-white/8 px-2 pt-3 pb-2")}>
+    <label className={cn(tileBase, "border-line px-2 pt-3 pb-2")}>
       <input type="radio" className="sr-only" value={item.id} aria-label={item.name} {...input} />
       <CheckBadge />
       <span className="relative block aspect-[1/1.05] w-full">
@@ -39,7 +39,7 @@ export function TreeTile({ item, ...input }: { item: CatalogItem } & InputProps)
 /** Ornament tile: square dark tile with the ornament centred (multi-select, or single with type="radio"). */
 export function OrnamentTile({ item, type = "checkbox", ...input }: { item: CatalogItem; type?: "checkbox" | "radio" } & InputProps) {
   return (
-    <label className={cn(tileBase, "aspect-square justify-center border-white/8 p-2")} title={item.name}>
+    <label className={cn(tileBase, "aspect-square justify-center border-line p-2")} title={item.name}>
       <input type={type} className="sr-only" value={item.id} aria-label={item.name} {...input} />
       <CheckBadge />
       <span className="relative block size-[78%]">
@@ -52,7 +52,7 @@ export function OrnamentTile({ item, type = "checkbox", ...input }: { item: Cata
 /** Background thumbnail: 16:9 photo with its name underneath. */
 export function BackgroundTile({ item, ...input }: { item: CatalogItem } & InputProps) {
   return (
-    <label className={cn(tileBase, "border-white/8 p-1.5")}>
+    <label className={cn(tileBase, "border-line p-1.5")}>
       <input type="radio" className="sr-only" value={item.id} aria-label={item.name} {...input} />
       <CheckBadge />
       <span className="relative block aspect-video w-full overflow-hidden rounded-lg">
@@ -111,7 +111,7 @@ export function MusicList({
   ];
 
   return (
-    <div role="radiogroup" aria-label="Background music" className="divide-y divide-white/6 rounded-xl border border-white/8 bg-night-850">
+    <div role="radiogroup" aria-label="Background music" className="divide-y divide-line rounded-xl border border-line bg-night-850">
       {rows.map((row) => {
         const selected = value === row.id;
         const isPlaying = row.id !== null && playing === row.id;
@@ -123,7 +123,7 @@ export function MusicList({
                 {isPlaying ? <Pause aria-hidden /> : <Play aria-hidden className="translate-x-px" />}
               </RingButton>
             ) : (
-              <span className="inline-flex size-9 items-center justify-center rounded-full border-[1.5px] border-white/15 text-fog [&_svg]:size-4">
+              <span className="inline-flex size-9 items-center justify-center rounded-full border-[1.5px] border-line text-fog [&_svg]:size-4">
                 <VolumeX aria-hidden />
               </span>
             )}

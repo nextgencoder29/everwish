@@ -42,12 +42,12 @@ export function AdminAction({
 
   const btn = cn(
     "h-8 rounded-full border px-3 text-[13px] whitespace-nowrap transition disabled:opacity-40",
-    tone === "danger" ? "border-danger/50 text-danger hover:bg-danger/10" : tone === "gold" ? "border-gold-muted text-gold-100 hover:border-gold-300" : "border-white/15 text-snow hover:border-gold-muted",
+    tone === "danger" ? "border-danger/50 text-danger hover:bg-danger/10" : tone === "gold" ? "border-gold-muted text-gold-100 hover:border-gold-300" : "border-line text-snow hover:border-gold-muted",
   );
 
   if (asking) {
     return (
-      <div className="flex min-w-56 flex-col gap-2 rounded-xl border border-white/10 bg-night-850 p-3" role="group" aria-label={label}>
+      <div className="flex min-w-56 flex-col gap-2 rounded-xl border border-line bg-night-850 p-3" role="group" aria-label={label}>
         <p className="text-[13px] text-mist">{confirm}</p>
         {reasonLabel ? (
           <input
@@ -56,7 +56,7 @@ export function AdminAction({
             maxLength={300}
             placeholder={reasonLabel}
             aria-label={reasonLabel}
-            className="h-8 rounded-lg border border-white/15 bg-night-950 px-2 text-[13px] text-snow focus:border-gold-300 focus:outline-none"
+            className="h-8 rounded-lg border border-line bg-night-950 px-2 text-[13px] text-snow focus:border-gold-300 focus:outline-none"
             data-testid={testId ? `${testId}-reason` : undefined}
           />
         ) : null}
@@ -111,7 +111,7 @@ export function RoleSelect({ value, action, disabled }: { value: string; action:
             } else setError(null);
           });
         }}
-        className="h-8 rounded-full border border-white/15 bg-night-850 px-2 text-[13px] text-snow disabled:opacity-50"
+        className="h-8 rounded-full border border-line bg-night-850 px-2 text-[13px] text-snow disabled:opacity-50"
       >
         <option value="user">User</option>
         <option value="moderator">Moderator</option>

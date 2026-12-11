@@ -108,7 +108,7 @@ export function PlacementInspector({
             Behind tree
           </Button>
         </div>
-        <span className="mx-1 hidden h-6 w-px bg-white/10 sm:block" />
+        <span className="mx-1 hidden h-6 w-px bg-night-800/70 sm:block" />
         <RingButton size="sm" label="Bring to front" onClick={() => dispatch({ type: "order", uid, to: "front" })}>
           <ArrowUpToLine aria-hidden />
         </RingButton>

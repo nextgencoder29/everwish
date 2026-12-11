@@ -377,7 +377,7 @@ export function MusicPlayer({
           onClick={cycleLoop}
           data-testid="music-loop"
           data-loop={prefs.loop}
-          className={cn(prefs.loop === "off" && "border-white/20 text-fog")}
+          className={cn(prefs.loop === "off" && "border-line text-fog")}
         >
           <LoopIcon aria-hidden />
         </RingButton>
@@ -418,7 +418,7 @@ export function MusicPlayer({
                 className={cn(
                   "rounded-full border px-3 py-1 text-[14px] transition",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300",
-                  p.id === playlist.id ? "border-gold-400 bg-gold-400/15 text-gold-100" : "border-white/15 text-mist hover:border-gold-400/60",
+                  p.id === playlist.id ? "border-gold-400 bg-gold-400/15 text-gold-100" : "border-line text-mist hover:border-gold-400/60",
                 )}
               >
                 {p.name}
@@ -441,7 +441,7 @@ export function MusicPlayer({
                     className={cn(
                       "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition",
                       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300",
-                      isCurrent ? "bg-gold-400/10 text-gold-100" : "text-mist hover:bg-white/5",
+                      isCurrent ? "bg-gold-400/10 text-gold-100" : "text-mist hover:bg-night-800/70",
                     )}
                   >
                     <span className="w-5 text-center text-[13px] text-fog tabular-nums">
@@ -504,7 +504,7 @@ function PanelButton({ open, onClick, label, testId, children }: { open: boolean
       className={cn(
         "inline-flex h-9 items-center gap-1 rounded-full border-[1.5px] px-2.5 transition [&_svg]:size-4",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300",
-        open ? "border-gold-400 bg-gold-400/15 text-gold-100" : "border-white/15 text-gold-300 hover:border-gold-400/60",
+        open ? "border-gold-400 bg-gold-400/15 text-gold-100" : "border-line text-gold-300 hover:border-gold-400/60",
       )}
     >
       {children}

@@ -19,7 +19,7 @@ type Props = PageProps<"/me/notifications">;
 /** The in-app inbox: new-wish alerts, Christmas, report updates and messages from Everwish. */
 export default function NotificationsPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-5 py-8">
+    <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-5 pt-8 pb-28 sm:pb-8">
       <Suspense fallback={<LoadingBlock />}>
         <InboxView searchParams={searchParams} />
       </Suspense>
@@ -41,7 +41,7 @@ async function InboxView({ searchParams }: Pick<Props, "searchParams">) {
   const shown = items.slice(0, INBOX_PAGE_SIZE);
   const base = unreadOnly ? "/me/notifications?filter=unread" : "/me/notifications";
   const tab = (active: boolean) =>
-    cn("inline-flex h-9 items-center rounded-full border px-4 text-[15px]", active ? "border-gold-300 text-snow" : "border-white/10 text-mist hover:text-snow");
+    cn("inline-flex h-9 items-center rounded-full border px-4 text-[15px]", active ? "border-gold-300 text-snow" : "border-line text-mist hover:text-snow");
 
   return (
     <>

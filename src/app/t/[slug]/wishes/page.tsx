@@ -61,7 +61,7 @@ async function Manager({ params, searchParams }: Props) {
       <RefreshOnFocus everyMs={30_000} />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[15px] tracking-wide text-gold-300 uppercase">Your wishes</p>
+          <p className="eyebrow text-gold-300">Your wishes</p>
           <h1 className="text-[30px] leading-tight font-semibold text-snow" data-testid="owner-wishes-title">{tree.title}</h1>
           <p className="mt-1 text-[15px] text-mist" data-testid="owner-wish-total">
             {summary.total} {summary.total === 1 ? "wish" : "wishes"} received · {summary.opened} opened · {summary.sealed} sealed
@@ -135,7 +135,7 @@ async function Manager({ params, searchParams }: Props) {
 
 function Empty({ title, children, testId, icon }: { title: string; children: React.ReactNode; testId: string; icon: React.ReactNode }) {
   return (
-    <div data-testid={testId} className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-white/10 px-5 py-10 text-center text-[15px] text-mist">
+    <div data-testid={testId} className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-line px-5 py-10 text-center text-[15px] text-mist">
       <span className="text-gold-muted [&_svg]:size-7">{icon}</span>
       <p className="text-[18px] text-snow">{title}</p>
       {children}

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/** Dark rounded panel with a gold line-icon title, as on every panel of the asset-pack sheet. */
+/** White rounded card on the cream page with a red line-icon title, as in the owner's template. */
 export function Panel({
   icon,
   title,
@@ -18,14 +18,14 @@ export function Panel({
   return (
     <section
       className={cn(
-        "rounded-2xl border border-line bg-night-900/90 p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.03)] sm:p-6",
+        "rounded-[28px] border border-line/70 bg-white p-5 shadow-card sm:p-6",
         className,
       )}
     >
       {title ? (
         <header className="mb-5 flex items-center gap-3">
           {icon ? <span className="text-gold-300 [&_svg]:size-6 [&_svg]:stroke-[1.5]">{icon}</span> : null}
-          <h2 className="text-[22px] leading-tight font-medium text-snow">
+          <h2 className="text-[21px] leading-tight font-semibold tracking-tight text-snow">
             {title}
             {hint ? <span className="ml-2 text-[15px] font-normal text-mist">{hint}</span> : null}
           </h2>

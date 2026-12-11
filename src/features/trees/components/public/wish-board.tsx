@@ -70,7 +70,7 @@ function NoWishes({ tree, index }: { tree: PublicTree; index: CatalogIndex }) {
 
 function Empty({ title, children, testId }: { title: string; children: React.ReactNode; testId: string }) {
   return (
-    <div data-testid={testId} className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-white/10 px-5 py-10 text-center text-[15px] text-mist">
+    <div data-testid={testId} className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-line px-5 py-10 text-center text-[15px] text-mist">
       <Star className="size-6 text-gold-muted" aria-hidden />
       <p className="text-[18px] text-snow">{title}</p>
       {children}

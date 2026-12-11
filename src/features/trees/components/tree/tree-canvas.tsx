@@ -74,21 +74,21 @@ export function TreeCanvas({
       data-template={config.templateId}
       data-background={config.backgroundId}
       data-lights={config.lightsEnabled ? config.lightStyle : "off"}
-      className={cn("relative isolate aspect-[9/14] w-full overflow-hidden rounded-2xl border border-line bg-night-900", className)}
+      className={cn("relative isolate aspect-[9/14] w-full overflow-hidden rounded-[28px] bg-[#14121a] shadow-card", className)}
     >
       {background ? (
         // The scene is portrait (9:14) and the backgrounds are landscape (16:9): filling the
         // height draws the image about 2.8 × as wide as the scene, so ask for that width.
         <Image src={background.image} alt="" fill sizes="(min-width: 1024px) 1330px, 277vw" className="-z-10 object-cover" priority />
       ) : null}
-      <div className="absolute inset-x-0 top-0 -z-10 h-1/3 bg-gradient-to-b from-night-950/80 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-1/4 bg-gradient-to-t from-night-950/70 to-transparent" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-1/3 bg-gradient-to-b from-black/55 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-1/4 bg-gradient-to-t from-black/45 to-transparent" />
 
       <div className={cn("relative z-20 px-5 text-center", size === "full" ? "pt-8" : "pt-5")}>
-        <p data-testid="scene-title" className={cn("leading-tight font-semibold text-snow drop-shadow", size === "full" ? "text-3xl" : "text-2xl")}>
+        <p data-testid="scene-title" className={cn("leading-tight font-semibold text-white drop-shadow", size === "full" ? "text-3xl" : "text-2xl")}>
           {title || "Your tree"}
         </p>
-        {username ? <p className="mt-1 text-sm text-mist">by @{username}</p> : null}
+        {username ? <p className="mt-1 text-sm text-white/80">by @{username}</p> : null}
       </div>
 
       <div
@@ -104,7 +104,7 @@ export function TreeCanvas({
             <TreeIllustration design={design} glowing={config.lightsEnabled} />
           </div>
         ) : (
-          <div className="absolute inset-0 z-10 flex items-end justify-center pb-6 text-sm text-mist">Choose a tree</div>
+          <div className="absolute inset-0 z-10 flex items-end justify-center pb-6 text-sm text-white/80">Choose a tree</div>
         )}
         {design && config.lightsEnabled ? (
           <div className="absolute inset-0 z-20">

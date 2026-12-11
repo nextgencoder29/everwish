@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { BrandMark } from "@/components/brand/brand-mark";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -58,7 +58,7 @@ export async function PublicTreeView({ slug, basePath, page }: { slug: string; b
           <Rise>
             <header className="text-center" data-testid="tree-owner">
               <h1 className="sr-only" data-testid="tree-title">{tree.title}</h1>
-              <p className="text-[15px] tracking-wide text-gold-300 uppercase">A wish tree for</p>
+              <p className="eyebrow text-gold-300">A wish tree for</p>
               <p className="text-[30px] leading-tight font-semibold text-snow" data-testid="owner-name">{tree.ownerName}</p>
               {tree.username ? <p className="text-[15px] text-fog">@{tree.username}</p> : null}
             </header>
@@ -255,8 +255,8 @@ function RevealStatus({ tree }: { tree: PublicTree }) {
 export function PublicTreeTopBar() {
   return (
     <div className="mb-5 flex items-center justify-between">
-      <Link href="/" aria-label="Everwish home" className="relative block h-9 w-40">
-        <Image src="/assets/brand/logo-horizontal.png" alt="Everwish" fill sizes="160px" className="object-contain object-left" priority />
+      <Link href="/" aria-label="Everwish home">
+        <BrandMark />
       </Link>
       <div className="flex items-center gap-3">
         <Link href="/create" className="text-[15px] text-gold-300 underline-offset-4 hover:underline">

@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Settings", robots: { index: false } 
 /** Account settings: notification preferences and leaderboard privacy. */
 export default function SettingsPage() {
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-5 py-8">
+    <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-5 pt-8 pb-28 sm:pb-8">
       <Suspense fallback={<LoadingBlock />}>
         <SettingsView />
       </Suspense>

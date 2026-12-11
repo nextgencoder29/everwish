@@ -24,7 +24,7 @@ export function StepProgress<Id extends string | number>({
   const index = steps.findIndex((s) => s.id === current);
   return (
     <nav aria-label={label} className="space-y-3">
-      <p className="text-[15px] text-mist">
+      <p className="eyebrow text-mist">
         <span className="text-gold-300">
           Step {index + 1} of {steps.length}
         </span>
@@ -48,7 +48,7 @@ export function StepProgress<Id extends string | number>({
                 <span
                   className={cn(
                     "block h-1.5 rounded-full transition-colors",
-                    i === index ? "bg-gold-400 shadow-[0_0_10px_rgb(248_183_78/0.6)]" : done ? "bg-gold-500/80" : "bg-white/10",
+                    i === index ? "bg-gold-400" : done ? "bg-gold-300/45" : "bg-night-800",
                   )}
                 />
                 <span

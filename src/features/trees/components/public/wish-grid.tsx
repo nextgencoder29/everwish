@@ -57,7 +57,7 @@ export function WishGrid({ wishes, forOwner = false }: { wishes: WishTileData[];
                   : `Wish from ${w.from}${w.readable ? "" : " (sealed)"}`
               }
               className={cn(
-                "group relative flex aspect-square w-full scroll-mt-24 flex-col items-center justify-center gap-1 rounded-xl border border-white/8 bg-night-850 p-2 transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-gold-muted focus-visible:outline-2 focus-visible:outline-gold-300 target:animate-[wish-arrive_1.6s_ease-out] target:border-gold-400 target:shadow-gold-glow",
+                "group relative flex aspect-square w-full scroll-mt-24 flex-col items-center justify-center gap-1 rounded-xl border border-line bg-night-850 p-2 transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-gold-muted focus-visible:outline-2 focus-visible:outline-gold-300 target:animate-[wish-arrive_1.6s_ease-out] target:border-gold-400 target:shadow-gold-glow",
                 ready && "border-gold-muted shadow-gold-glow",
               )}
             >

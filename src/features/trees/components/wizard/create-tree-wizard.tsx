@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { BrandMark } from "@/components/brand/brand-mark";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -422,7 +422,7 @@ export function CreateTreeWizard({ catalog, draft, profile, siteUrl }: Props) {
               </div>
               <div className="space-y-2" data-testid="opening-day">
                 <p className="text-[15px] font-medium text-mist">Opening day</p>
-                <p className="flex min-h-12 items-center gap-2.5 rounded-xl border border-white/12 bg-night-850 px-4 text-[16px] text-snow">
+                <p className="flex min-h-12 items-center gap-2.5 rounded-xl border border-line bg-night-850 px-4 text-[16px] text-snow">
                   <Gift className="size-5 shrink-0 text-gold-300" aria-hidden /> {OPENING_DAY}
                 </p>
                 <p className="text-sm text-fog">
@@ -479,7 +479,7 @@ export function CreateTreeWizard({ catalog, draft, profile, siteUrl }: Props) {
           <Panel icon={<Eye />} title="Preview your tree">
             <div className="grid gap-6 md:grid-cols-[minmax(0,360px)_1fr]">
               <div data-testid="final-preview">{scene}</div>
-              <dl className="divide-y divide-white/6 self-start rounded-xl border border-white/8 bg-night-850">
+              <dl className="divide-y divide-line self-start rounded-xl border border-line bg-night-850">
                 {rows.map((r) => (
                   <div key={r.label} className="flex items-center gap-3 px-4 py-2.5">
                     <dt className="w-28 shrink-0 text-sm text-fog">{r.label}</dt>
@@ -534,8 +534,8 @@ export function CreateTreeWizard({ catalog, draft, profile, siteUrl }: Props) {
     <MotionConfig reducedMotion="user">
       <div className="mx-auto w-full max-w-6xl px-4 pt-5 pb-32 sm:px-6 lg:pb-12">
         <header className="mb-6 flex items-center justify-between gap-4">
-          <Link href="/me" aria-label="Everwish home" className="relative block h-9 w-40">
-            <Image src="/assets/brand/logo-horizontal.png" alt="Everwish" fill sizes="160px" className="object-contain object-left" priority />
+          <Link href="/me" aria-label="Everwish home">
+            <BrandMark />
           </Link>
           <div className="flex items-center gap-3 text-sm">
             <span data-testid="save-status" aria-live="polite" className="hidden items-center gap-1.5 text-fog sm:flex">
@@ -637,7 +637,7 @@ export function CreateTreeWizard({ catalog, draft, profile, siteUrl }: Props) {
       <dialog
         ref={previewDialog}
         aria-label="Tree preview"
-        className="m-auto w-[min(92vw,420px)] bg-transparent p-0 backdrop:bg-night-950/85 backdrop:backdrop-blur-sm"
+        className="m-auto w-[min(92vw,420px)] bg-transparent p-0 backdrop:bg-[#1f1714]/55 backdrop:backdrop-blur-sm"
         onClick={(ev) => ev.target === previewDialog.current && previewDialog.current?.close()}
       >
         <div className="relative">
@@ -669,8 +669,8 @@ function PublishedView({ url, slug, title, scene }: { url: string; slug: string;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-      <div className="relative mx-auto mb-6 h-10 w-44">
-        <Image src="/assets/brand/logo-horizontal.png" alt="Everwish" fill sizes="176px" className="object-contain" priority />
+      <div className="mb-6 flex justify-center">
+        <BrandMark />
       </div>
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
         <Panel icon={<Sparkles />} title={<span data-testid="published-heading">Your tree is live!</span>}>

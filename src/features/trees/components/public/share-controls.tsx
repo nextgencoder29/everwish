@@ -76,7 +76,7 @@ export function ShareControls({ url, imagePath, title, ownerName }: { url: strin
   return (
     <div className="space-y-4" data-testid="share-controls">
       {/* Link + copy */}
-      <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-night-950/60 py-1.5 pr-1.5 pl-3">
+      <div className="flex items-center gap-2 rounded-xl border border-line bg-night-950/60 py-1.5 pr-1.5 pl-3">
         <Link2 className="size-4 shrink-0 text-gold-300" aria-hidden />
         <input
           readOnly
@@ -154,7 +154,7 @@ export function ShareControls({ url, imagePath, title, ownerName }: { url: strin
       {/* What the link looks like when shared */}
       <figure className="space-y-2" data-testid="share-preview">
         <figcaption className="text-[13px] text-fog">Link preview, as friends see it in their chats</figcaption>
-        <div className="overflow-hidden rounded-xl border border-white/10 bg-night-950/60">
+        <div className="overflow-hidden rounded-xl border border-line bg-night-950/60">
           {/* Resized by the image optimizer: the card itself is a 1200×630 PNG of ~450 KB. */}
           <Image src={preview} alt={`Preview of ${title}`} width={1200} height={630} sizes="(min-width: 1024px) 420px, 92vw" className="aspect-[1200/630] w-full bg-night-900 object-cover" />
           <div className="px-3 py-2">
@@ -202,7 +202,7 @@ function QrButton({ url, title, ownerName, portrait }: { url: string; title: str
         onClick={(e) => e.target === dialog.current && dialog.current?.close()}
         aria-labelledby="qr-dialog-title"
         data-testid="qr-dialog"
-        className="m-auto w-[min(92vw,380px)] bg-transparent p-0 backdrop:bg-night-950/75 backdrop:backdrop-blur-sm open:animate-[dialog-in_220ms_ease-out]"
+        className="m-auto w-[min(92vw,380px)] bg-transparent p-0 backdrop:bg-[#1f1714]/55 backdrop:backdrop-blur-sm open:animate-[dialog-in_220ms_ease-out]"
       >
         <div className="rounded-2xl border border-line bg-night-900 p-5 text-center">
           <div className="flex items-start justify-between gap-3 text-left">

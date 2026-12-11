@@ -2,7 +2,7 @@ import { EyeOff, Heart, UserRound } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { getLeaderboard, type LeaderboardRow, type LeaderboardVisibility } from "../../public-tree";
 
-const MEDAL = ["text-ink-on-gold bg-[linear-gradient(180deg,#ffdf94,#f3b24c)]", "text-night-950 bg-[#d9dde3]", "text-night-950 bg-[#d8a679]"];
+const MEDAL = ["text-[#4a3208] bg-[linear-gradient(180deg,#ffdf94,#f3b24c)]", "text-[#2b2f36] bg-[#dfe3e8]", "text-[#4a2a10] bg-[#e2b48a]"];
 
 const wishes = (n: number) => `${n} ${n === 1 ? "wish" : "wishes"}`;
 
@@ -28,7 +28,7 @@ export async function TopFans({ slug, visibility, isOwner }: { slug: string; vis
     return (
       <>
         {note}
-        <p data-testid="fans-empty" className="rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-[15px] text-mist">
+        <p data-testid="fans-empty" className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-[15px] text-mist">
           No fans yet. The board fills up when the wishes open on Christmas Day.
         </p>
       </>
@@ -55,14 +55,14 @@ function FanRow({ row }: { row: LeaderboardRow }) {
       data-me={row.isMe || undefined}
     >
       {anon ? (
-        <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-white/15 text-mist" aria-hidden>
+        <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-line text-mist" aria-hidden>
           <UserRound className="size-4" />
         </span>
       ) : (
         <span
           className={cn(
             "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold",
-            MEDAL[row.rank - 1] ?? "border border-white/15 text-mist",
+            MEDAL[row.rank - 1] ?? "border border-line text-mist",
           )}
           aria-label={`Rank ${row.rank}`}
           data-testid="fan-rank"

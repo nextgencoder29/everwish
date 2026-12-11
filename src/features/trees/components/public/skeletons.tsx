@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 
 /** Loading placeholders shaped like the content they stand in for (no layout jump). */
 export function Shimmer({ className }: { className?: string }) {
-  return <span aria-hidden className={cn("block animate-shimmer rounded-xl bg-white/6", className)} />;
+  return <span aria-hidden className={cn("block animate-shimmer rounded-xl bg-night-800/70", className)} />;
 }
 
 export function WishBoardSkeleton() {
