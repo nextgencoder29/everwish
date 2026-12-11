@@ -312,6 +312,11 @@ describe("sharing", () => {
     await shot(dialog.locator("> div"), "s1-qr-dialog");
     const [qrFile] = await Promise.all([page.waitForEvent("download"), dialog.getByTestId("qr-download").click()]);
     assert.equal(qrFile.suggestedFilename(), "everwish-iris-s-music-tree-qr.png");
+    // The tree card with the QR code on it
+    const [card] = await Promise.all([page.waitForEvent("download", { timeout: 30_000 }), dialog.getByTestId("qr-card-download").click()]);
+    assert.equal(card.suggestedFilename(), "everwish-iris-s-music-tree.png");
+    const cardBytes = await (await card.createReadStream()).toArray().then(Buffer.concat);
+    assert.equal(cardBytes.subarray(1, 4).toString(), "PNG");
     await dialog.getByRole("button", { name: "Close" }).click();
 
     // Tree picture download

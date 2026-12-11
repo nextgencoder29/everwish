@@ -123,16 +123,7 @@ export function ShareControls({ url, imagePath, title, ownerName }: { url: strin
           WhatsApp
         </a>
         <QrButton url={url} title={title} ownerName={ownerName} portrait={portrait} />
-        <a
-          href={`${portrait}&download=1`}
-          download={shareFileName(title)}
-          className={buttonClass("outline", "h-10 px-4 text-[15px]")}
-          data-testid="share-download"
-          onClick={() => playSfx("tap")}
-        >
-          <ImageDown className="size-4" />
-          Download image
-        </a>
+        <CardDownload src={portrait} fileName={shareFileName(title)} label="Download image" testId="share-download" />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -164,6 +155,51 @@ export function ShareControls({ url, imagePath, title, ownerName }: { url: strin
         </div>
       </figure>
     </div>
+  );
+}
+
+/**
+ * Downloads the tree card (the picture with the QR code). The server takes a few
+ * seconds to draw it, so this fetches it while showing "Making card…", then saves
+ * it; a plain download link gave no sign of life meanwhile and looked broken.
+ */
+function CardDownload({ src, fileName, label, testId }: { src: string; fileName: string; label: string; testId: string }) {
+  const [state, setState] = useState<"idle" | "making" | "failed">("idle");
+
+  async function download() {
+    playSfx("tap");
+    setState("making");
+    try {
+      const res = await fetch(src);
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = fileName;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 60_000);
+      setState("idle");
+    } catch {
+      setState("failed");
+      setTimeout(() => setState("idle"), 4000);
+    }
+  }
+
+  return (
+    <Button
+      variant="outline"
+      className="h-10 px-4 text-[15px]"
+      icon={state === "making" ? <Loader2 className="size-4 animate-spin" /> : <ImageDown className="size-4" />}
+      onClick={download}
+      disabled={state === "making"}
+      aria-live="polite"
+      data-testid={testId}
+    >
+      {state === "making" ? "Making card…" : state === "failed" ? "Couldn't make it, try again" : label}
+    </Button>
   );
 }
 
@@ -208,7 +244,7 @@ function QrButton({ url, title, ownerName, portrait }: { url: string; title: str
           <div className="flex items-start justify-between gap-3 text-left">
             <div>
               <h2 id="qr-dialog-title" className="text-[20px] font-medium text-snow">Scan to leave a wish</h2>
-              <p className="text-[14px] text-fog">{ownerName}&apos;s tree · {title}</p>
+              <p className="text-[14px] text-fog">{title === `${ownerName}'s tree` ? title : `${ownerName}'s tree · ${title}`}</p>
             </div>
             <RingButton label="Close" size="sm" onClick={() => dialog.current?.close()}>
               <X aria-hidden />
@@ -240,10 +276,7 @@ function QrButton({ url, title, ownerName, portrait }: { url: string; title: str
             >
               Download QR
             </Button>
-            <a href={`${portrait}&download=1`} download={shareFileName(title)} className={buttonClass("outline", "h-10 px-4 text-[15px]")} data-testid="qr-card-download">
-              <ImageDown className="size-4" />
-              Tree card with QR
-            </a>
+            <CardDownload src={portrait} fileName={shareFileName(title)} label="Tree card with QR" testId="qr-card-download" />
           </div>
         </div>
       </dialog>
