@@ -27,7 +27,7 @@ insert into auth.users (id, email, is_anonymous, aud, role, raw_user_meta_data) 
 -- Reusable publish call for Ana
 create function tests.publish_ana(p_request uuid, p_username text default 'ana_tree')
 returns table (tree_id uuid, slug text, created boolean) language sql as $$
-  select * from public.publish_tree(p_request, p_username, 'Ana Lopez', 'Ana', 'Ana''s tree', 'luxury-gold',
+  select * from public.publish_tree(p_request, p_username, 'Ana Lopez', 'Ana', 'Ana''s tree', 'golden-luxe',
                                     'aurora-sky', 'winter-night', false, '{bauble-gold,star-gold}')
 $$;
 grant execute on function tests.publish_ana(uuid, text) to authenticated;
@@ -81,7 +81,7 @@ grant select on t_pub to authenticated;
 select matches((select slug from t_pub), '^[2-9a-zA-Z]{8}$', 'public URL slug generated');
 select results_eq(
   $$ select template_id, title, owner_name from public.trees where id = (select id from t_pub) $$,
-  $$ values ('luxury-gold', 'Ana''s tree', 'Ana') $$, 'tree saved with chosen design');
+  $$ values ('golden-luxe', 'Ana''s tree', 'Ana') $$, 'tree saved with chosen design');
 select results_eq(
   $$ select background_id, music_track_id, lights_enabled, version from public.tree_customizations where tree_id = (select id from t_pub) $$,
   $$ values ('aurora-sky', 'winter-night', false, 1) $$, 'customization saved');
@@ -91,7 +91,7 @@ select results_eq(
 select results_eq(
   $$ select d.x, d.y from public.tree_decorations d
       where d.tree_id = (select id from t_pub) and d.decoration_id = 'star-gold' $$,
-  $$ select (t.geometry->'topper'->>0)::numeric(5,2), (t.geometry->'topper'->>1)::numeric(5,2) from public.tree_templates t where t.id = 'luxury-gold' $$,
+  $$ select (t.geometry->'topper'->>0)::numeric(5,2), (t.geometry->'topper'->>1)::numeric(5,2) from public.tree_templates t where t.id = 'golden-luxe' $$,
   'the topper sits on the design''s topper anchor');
 select results_eq($$ select username, display_name from public.profiles where id = '10000000-0000-0000-0000-00000000000a' $$,
                   $$ values ('ana_tree', 'Ana Lopez') $$, 'username and display name saved on the profile');

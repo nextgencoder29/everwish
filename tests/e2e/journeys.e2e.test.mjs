@@ -188,9 +188,8 @@ describe("Everwish, start to finish", () => {
     await wizardNext(page);
 
     await atStep(page, "Tree design");
-    await page.getByRole("button", { name: "Themed styles" }).click();
-    await page.getByRole("button", { name: "Trees", exact: true }).click();
-    await page.getByRole("radio", { name: "Golden Luxs" }).check({ force: true });
+    assert.equal(await page.getByRole("button", { name: "Themed styles" }).count(), 0, "no empty collection tabs");
+    await page.getByRole("radio", { name: "Golden Luxe" }).check({ force: true });
     await wizardNext(page);
 
     await atStep(page, "Customize");

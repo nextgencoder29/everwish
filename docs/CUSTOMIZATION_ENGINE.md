@@ -98,12 +98,12 @@ decorations without a second renderer.
 
 ## Adding a tree design (no code)
 
-1. Put the transparent PNG in `public/assets/trees/` (tree only, transparent background).
+1. Put the transparent PNG in `public/assets/tree-designs/` (tree only, transparent background).
 2. Add a migration that inserts the catalog row, for example
    `supabase/migrations/20270101000000_tree_frosted_fir.sql`:
    ```sql
    insert into public.tree_templates (id, name, category, image_path, sort_order)
-   values ('frosted-fir', 'Frosted Fir', 'classic', '/assets/trees/frosted-fir.png', 30);
+   values ('frosted-fir', 'Frosted Fir', 'classic', '/assets/tree-designs/frosted-fir.png', 30);
    ```
 3. Generate its geometry from the artwork into a second migration:
    ```bash

@@ -132,11 +132,10 @@ describe("tree creation wizard", () => {
     await atStep(page, "Tree design");
     await next(page);
     await page.getByText(/choose a tree/i).first().waitFor();
-    await page.getByRole("button", { name: "Themed styles" }).click();
-    await page.getByRole("button", { name: "Trees", exact: true }).click();
-    await page.getByRole("radio", { name: "Golden Luxs" }).check({ force: true });
+    assert.equal(await page.getByRole("button", { name: "Themed styles" }).count(), 0, "no empty collection tabs");
+    await page.getByRole("radio", { name: "Golden Luxe" }).check({ force: true });
     await page.getByText(/choose a tree/i).waitFor({ state: "detached" }); // error clears on selection
-    await page.getByRole("complementary", { name: "Live preview" }).getByRole("img", { name: "Golden Luxs tree" }).waitFor();
+    await page.getByRole("complementary", { name: "Live preview" }).getByRole("img", { name: "Golden Luxe tree" }).waitFor();
     await shot(page, "3-design");
     await next(page);
 
@@ -173,7 +172,7 @@ describe("tree creation wizard", () => {
     // Back navigation keeps values
     await page.getByRole("button", { name: "Back" }).click();
     await atStep(page, "Tree design");
-    assert.ok(await page.getByRole("radio", { name: "Golden Luxs" }).isChecked());
+    assert.ok(await page.getByRole("radio", { name: "Golden Luxe" }).isChecked());
     await next(page);
     await next(page);
 
@@ -208,7 +207,7 @@ describe("tree creation wizard", () => {
     // ── Step 6: preview & edit links ───────────────────────────────────────
     await atStep(page, "Preview");
     assert.equal(await page.getByTestId("summary-Username").textContent(), `@${mine}`);
-    assert.equal(await page.getByTestId("summary-Tree design").textContent(), "Golden Luxs");
+    assert.equal(await page.getByTestId("summary-Tree design").textContent(), "Golden Luxe");
     assert.equal(await page.getByTestId("summary-Music").textContent(), "No music");
     assert.equal(await page.getByTestId("summary-Lights").textContent(), "On");
     await shot(page, "6-preview");

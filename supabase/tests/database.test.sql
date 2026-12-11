@@ -77,7 +77,7 @@ select is(
     where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity),
   0, 'RLS is enabled on every public table');
 
-select is((select count(*)::int from public.tree_templates), 23, 'catalog: 15 trees + 8 themed variations');
+select is((select count(*)::int from public.tree_templates),  9, 'catalog: 9 tree designs');
 select is((select count(*)::int from public.backgrounds),     5, 'catalog: 5 backgrounds');
 select is((select count(*)::int from public.decorations),    24, 'catalog: 24 ornaments');
 select is((select count(*)::int from public.wish_designs),    3, 'catalog: 3 wish card designs');

@@ -337,14 +337,16 @@ export function TreeEditor({ slug, title, username, catalog, initialConfig, init
 
               {tab === "tree" ? (
                 <Panel icon={<TreePine />} title="Tree design" hint={`${catalog.templates.length} designs`}>
-                  <div className="mb-4 flex gap-2" role="group" aria-label="Tree collections">
-                    <Button variant="outline" className="h-9 px-4 text-[15px]" aria-pressed={treeTab === "classic"} onClick={() => setTreeTab("classic")}>
-                      Trees
-                    </Button>
-                    <Button variant="outline" className="h-9 px-4 text-[15px]" aria-pressed={treeTab === "themed"} onClick={() => setTreeTab("themed")}>
-                      Themed styles
-                    </Button>
-                  </div>
+                  {catalog.templates.some((t) => t.category === "themed") ? (
+                    <div className="mb-4 flex gap-2" role="group" aria-label="Tree collections">
+                      <Button variant="outline" className="h-9 px-4 text-[15px]" aria-pressed={treeTab === "classic"} onClick={() => setTreeTab("classic")}>
+                        Trees
+                      </Button>
+                      <Button variant="outline" className="h-9 px-4 text-[15px]" aria-pressed={treeTab === "themed"} onClick={() => setTreeTab("themed")}>
+                        Themed styles
+                      </Button>
+                    </div>
+                  ) : null}
                   <div role="radiogroup" aria-label="Tree design" className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 xl:grid-cols-5">
                     {catalog.templates
                       .filter((t) => t.category === treeTab)

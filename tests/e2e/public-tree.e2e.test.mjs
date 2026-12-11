@@ -192,13 +192,13 @@ describe("public tree page", () => {
   });
 
   test("every tree has its own URL; old and odd spellings land on the canonical one", async () => {
-    const second = await publish(owner, username, { p_title: "Mara's Spring Tree", p_template_id: "sakura-pink", p_background_id: "starry-forest", p_starter_decorations: [] });
+    const second = await publish(owner, username, { p_title: "Mara's Spring Tree", p_template_id: "pink-pine", p_background_id: "starry-forest", p_starter_decorations: [] });
     const { context, page } = await visitor();
 
     // /tree/{username} → newest tree; each tree keeps its own config and wishes
     await page.goto(`${BASE}/tree/${username}`);
     await page.getByTestId("tree-scene").waitFor();
-    assert.equal(await page.getByTestId("tree-scene").getAttribute("data-template"), "sakura-pink");
+    assert.equal(await page.getByTestId("tree-scene").getAttribute("data-template"), "pink-pine");
     assert.equal(await page.getByTestId("share-url").inputValue(), `${BASE}/tree/${username}/${second}`);
     await page.getByTestId("wishes-empty").waitFor();
     await page.goto(`${BASE}/tree/${username}/${slug}`);

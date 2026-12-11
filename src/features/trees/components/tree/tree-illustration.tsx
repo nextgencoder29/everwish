@@ -9,7 +9,7 @@ export function TreeIllustration({ design, glowing, className }: { design: TreeD
       src={design.image}
       alt={`${design.name} tree`}
       fill
-      sizes="(min-width: 1024px) 360px, 75vw"
+      sizes="(min-width: 1024px) 560px, 90vw"
       draggable={false}
       className={cn(
         "pointer-events-none object-contain select-none",

@@ -39,6 +39,9 @@ LIGHT_ROWS = 7
 ROW = re.compile(r"\('([a-z0-9-]+)',\s*'(?:[^']|'')*',\s*'(?:classic|themed)',\s*'(/assets/[^']+)'")
 
 
+UPDATE_ROW = re.compile(r"\('([a-z0-9-]+)',\s*'(?:[^']|'')*',\s*'(/assets/[^']+)'")
+
+
 def templates_from_migrations():
     """(id, image_path) of every tree design inserted by any migration, in order.
     Rows use the column order (id, name, category, image_path, ...)."""
@@ -48,6 +51,11 @@ def templates_from_migrations():
         for m in re.finditer(r"insert into public\.tree_templates[^;]*;", sql, re.S):
             for tid, image in ROW.findall(m.group(0)):
                 found[tid] = image
+        # Later migrations can point an existing design at new art: update ... from (values ('id', 'Name', '/assets/...', ...)).
+        for m in re.finditer(r"update public\.tree_templates[^;]*?image_path[^;]*;", sql, re.S):
+            for tid, image in UPDATE_ROW.findall(m.group(0)):
+                if tid in found:
+                    found[tid] = image
     return list(found.items())
 
 
@@ -166,7 +174,7 @@ def geometry(path):
 
 def draw_preview(path, geo, out):
     img = Image.open(path).convert("RGBA")
-    scale = 6
+    scale = max(1, round(540 / img.height))  # small sheet crops are blown up to be readable
     img = img.resize((img.width * scale, img.height * scale), Image.NEAREST)
     d = ImageDraw.Draw(img)
     to_px = lambda p: (p[0] * img.width / 100, p[1] * img.height / 100)
@@ -198,6 +206,9 @@ def main():
 
     lines = []
     for tid, image in designs:
+        if not (PUBLIC / image.lstrip("/")).exists():
+            print(f"{tid:18} skipped: {image} is not in public/ (a removed design)", file=sys.stderr)
+            continue
         geo = geometry(PUBLIC / image.lstrip("/"))
         lines.append(f"update public.tree_templates set geometry = '{json.dumps(geo, separators=(',', ':'))}'::jsonb where id = '{tid}';")
         if args.preview:

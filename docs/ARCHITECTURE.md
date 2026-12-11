@@ -101,15 +101,14 @@ everwish/
 ├─ docs/                         # architecture, design intake, decisions (ADRs)
 ├─ public/
 │  ├─ assets/
-│  │  ├─ trees/                  # your 12/15 tree PNG/SVGs: <id>.png / .svg
-│  │  ├─ variations/             # 8 themed variations
+│  │  ├─ tree-designs/           # 9 tree PNGs (transparent): <id>.png
 │  │  ├─ ornaments/              # 24 ornaments
-│  │  ├─ backgrounds/            # 8 scenes (original + generated portrait crops)
+│  │  ├─ scenes/                 # 5 background scenes: <id>.jpg
 │  │  ├─ wish-cards/             # 3 card themes (paper + corner art)
 │  │  ├─ buttons/                # only if buttons ship as images (see decision D3)
 │  │  ├─ icons/                  # your 16 UI icons (SVG)
 │  │  └─ brand/                  # logo lockups, app icons, favicon, OG base
-│  └─ audio/                     # 5 tracks, .mp3 + .ogg
+│  └─ audio/                     # 9 tracks (incl. 4 carols), .mp3 + .ogg
 ├─ src/
 │  ├─ app/
 │  │  ├─ layout.tsx              # fonts, AudioProvider, Toaster, metadata
