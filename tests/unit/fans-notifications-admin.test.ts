@@ -89,6 +89,12 @@ describe("notification emails", () => {
     expect(mail.html).not.toContain("<tree>");
     expect(mail.text).toContain("https://everwish.test/t/abcDEF23/wishes");
     expect(mail.text).toContain("https://everwish.test/me/settings");
+    // The red-and-cream look: logo PNG, cream page, red button; not the old dark navy and gold
+    expect(mail.html).toContain('src="https://everwish.test/assets/brand/everwish-mark.png"');
+    expect(mail.html).toContain("background:#f6f0e6");
+    expect(mail.html).toContain('href="https://everwish.test/t/abcDEF23/wishes"');
+    expect(mail.html).toContain("background:#d22a35");
+    expect(mail.html).not.toMatch(/#0b1020|#fed072/);
   });
 
   it("daily: one summary per person", () => {
