@@ -41,7 +41,7 @@ export async function requireTreeOwner(slug: string, returnTo: string) {
 
   const { data: tree } = await supabase
     .from("trees")
-    .select("id, slug, title, owner_name, closes_at, accepting_wishes, created_at, leaderboard_visibility, leaderboard_show_anonymous, suspended_at, suspended_reason")
+    .select("id, slug, title, owner_name, closes_at, accepting_wishes, created_at, leaderboard_visibility, leaderboard_show_anonymous, suspended_at, suspended_reason, wish_count")
     .eq("slug", slug)
     .maybeSingle();
 

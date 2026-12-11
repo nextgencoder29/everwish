@@ -393,3 +393,52 @@ describe("wish times in the owner's own time zone", () => {
     await context.close();
   });
 });
+
+describe("deleting a published tree", () => {
+  before(async () => {
+    browser ??= await chromium.launch();
+  });
+
+  test("the owner deletes a tree from its settings: the tree, its wishes and its link are gone", async () => {
+    const owner = await account("Ivy");
+    const writer = await account("Leo");
+    const username = `del${uid()}`.slice(0, 20);
+    const slug = await publish(owner, username);
+    const [tree] = await rest(`/rest/v1/trees?slug=eq.${slug}&select=id`);
+    const [wish] = await rest("/rest/v1/wishes", {
+      method: "POST",
+      body: { tree_id: tree.id, position: 0, decoration_id: "bauble-red", design_id: "holly", identity_mode: "secret" },
+    });
+    await rest("/rest/v1/wish_contents", { method: "POST", body: { wish_id: wish.id, author_id: writer.id, message: "Snow soon" } });
+    await rest(`/rest/v1/trees?id=eq.${tree.id}`, { method: "PATCH", body: { wish_count: 1 } });
+
+    const { context, page, errors } = await person();
+    await signIn(page, owner.email, `/t/${slug}/settings`);
+    await page.waitForURL(`${BASE}/t/${slug}/settings`);
+    await page.getByTestId("delete-tree-open").click();
+    const dialog = page.getByTestId("delete-tree-dialog");
+    await dialog.getByText(/and the 1 wish on it will be deleted/).waitFor();
+    const submit = dialog.getByTestId("delete-tree-submit");
+    assert.ok(await submit.isDisabled(), "nothing happens until the owner types delete");
+    await dialog.getByTestId("delete-tree-confirm").fill("dele");
+    assert.ok(await submit.isDisabled());
+    // Changing their mind keeps the tree
+    await dialog.getByRole("button", { name: "Keep my tree" }).click();
+    assert.equal((await rest(`/rest/v1/trees?id=eq.${tree.id}&select=id`)).length, 1);
+
+    await page.getByTestId("delete-tree-open").click();
+    await dialog.getByTestId("delete-tree-confirm").fill("Delete");
+    await shot(page, "delete-tree-dialog");
+    await submit.click();
+    await page.waitForURL(`${BASE}/me?deleted=1`);
+    await page.getByTestId("tree-deleted").waitFor();
+    assert.equal(await page.locator(`[data-testid="my-trees"] a[href*="${slug}"]`).count(), 0, "gone from My Trees");
+
+    assert.equal((await rest(`/rest/v1/trees?id=eq.${tree.id}&select=id`)).length, 0, "tree deleted");
+    assert.equal((await rest(`/rest/v1/wishes?tree_id=eq.${tree.id}&select=id`)).length, 0, "its wishes too");
+    await page.goto(`${BASE}/tree/${username}/${slug}`);
+    await page.getByTestId("tree-not-found").waitFor(); // the link no longer opens a tree
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+});

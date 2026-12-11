@@ -237,7 +237,7 @@ describe("Top Fans, notifications and administration", () => {
     const m = await person({ width: 1360, height: 1000 });
     await signIn(m.page, mod.email, "/admin");
     assert.equal(await m.page.getByTestId("admin").getAttribute("data-role"), "moderator");
-    assert.ok(Number(await m.page.getByTestId("stat-users-value").innerText()) >= 4);
+    assert.ok(Number((await m.page.getByTestId("stat-users-value").innerText()).replace(/,/g, "")) >= 4);
     assert.equal(await m.page.getByTestId("admin-nav-users").count(), 0);
     await shot(m.page, "f7-admin-overview", true);
     await m.page.goto(`${BASE}/admin/users`);

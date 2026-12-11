@@ -1,6 +1,7 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getSessionUser } from "@/features/auth/dal";
 import { createClient } from "@/lib/supabase/server";
@@ -49,4 +50,21 @@ export async function setAcceptingWishes(treeSlug: string, accepting: boolean): 
   if (error) return { ok: false, message: COPY[error.message] ?? "That didn't save. Please try again." };
   refresh();
   return { ok: true };
+}
+
+/**
+ * Deletes one of the owner's published trees for good, with everything on it
+ * (wishes, decorations, music, visits; the database cascades). Row-level
+ * security only lets owners delete their own trees, and the owner types
+ * "delete" to confirm, checked here too. Frees a place under the 10-tree limit.
+ */
+export async function deleteMyTree(treeSlug: string, confirmation: string): Promise<SettingsResult> {
+  if (!slug.safeParse(treeSlug).success) return { ok: false, message: COPY.TREE_NOT_FOUND };
+  if (confirmation.trim().toLowerCase() !== "delete") return { ok: false, message: 'Type "delete" to confirm.' };
+  if (!(await signedIn())) return { ok: false, message: "Please sign in to change your tree." };
+  const { data, error } = await (await createClient()).from("trees").delete().eq("slug", treeSlug).select("id");
+  if (error) return { ok: false, message: "We couldn't delete this tree. Please try again." };
+  if (!data?.length) return { ok: false, message: COPY.TREE_NOT_FOUND };
+  revalidatePath("/me");
+  redirect("/me?deleted=1");
 }

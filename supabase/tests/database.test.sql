@@ -386,6 +386,11 @@ select tests.reset_actor();
 select is((select count(*)::int from public.fan_stats where fan_id = '00000000-0000-0000-0000-00000000000c'), 0,
           'fan stats are decremented when a signed wish is deleted');
 
+select tests.act_as('00000000-0000-0000-0000-00000000000d');
+delete from public.trees where id = (select id from t_tree);
+select tests.reset_actor();
+select is((select count(*)::int from public.trees where id = (select id from t_tree)), 1, 'nobody but the owner can delete a tree');
+
 select tests.act_as('00000000-0000-0000-0000-00000000000a');
 select lives_ok($$ delete from public.trees where id = (select id from t_tree) $$, 'owner deletes their tree');
 select tests.reset_actor();

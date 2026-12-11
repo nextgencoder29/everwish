@@ -31,7 +31,7 @@ export default function MePage({ searchParams }: PageProps<"/me">) {
 
 async function Account({ searchParams }: Pick<PageProps<"/me">, "searchParams">) {
   const user = await requireRegisteredUser("/me");
-  const { password } = await searchParams;
+  const { password, deleted } = await searchParams;
   const supabase = await createClient();
 
   const [{ data: profile }, { data: trees }, role] = await Promise.all([
@@ -51,6 +51,11 @@ async function Account({ searchParams }: Pick<PageProps<"/me">, "searchParams">)
         {password === "updated" ? (
           <p role="status" className="text-sm text-ok">Your password has been updated.</p>
         ) : null}
+        {deleted === "1" ? (
+          <p role="status" className="text-sm text-ok" data-testid="tree-deleted">
+            Your tree was deleted.
+          </p>
+        ) : null}
       </header>
 
       <section className="relative overflow-hidden rounded-[28px] bg-gold-400 p-6 text-white shadow-gold-glow">
@@ -69,7 +74,9 @@ async function Account({ searchParams }: Pick<PageProps<"/me">, "searchParams">)
       </section>
 
       <section className="space-y-3">
-        <h2 className="eyebrow text-mist">My trees</h2>
+        <h2 className="eyebrow text-mist">
+          My trees{trees?.length ? <span data-testid="tree-count"> · {trees.length}/10</span> : null}
+        </h2>
         {trees && trees.length > 0 ? (
           <ul className="grid gap-3" data-testid="my-trees">
             {trees.map((t) => {

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ArrowLeft, Settings2, ShieldAlert } from "lucide-react";
+import { ArrowLeft, Settings2, ShieldAlert, Trash2 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { requireTreeOwner } from "@/features/auth/dal";
 import { LoadingBlock } from "@/features/auth/components/loading";
 import { TreeSettingsForm } from "@/features/trees/components/settings/tree-settings-form";
+import { DeleteTree } from "@/features/trees/components/settings/delete-tree";
 import { treePath } from "@/features/trees/urls";
 import { createClient } from "@/lib/supabase/server";
 
@@ -57,6 +58,10 @@ async function Settings({ params }: Pick<PageProps<"/t/[slug]/settings">, "param
           accepting={tree.accepting_wishes}
           suspended={Boolean(tree.suspended_at)}
         />
+      </Panel>
+
+      <Panel icon={<Trash2 />} title="Delete tree">
+        <DeleteTree slug={tree.slug} title={tree.title} wishCount={tree.wish_count} />
       </Panel>
     </>
   );
