@@ -77,7 +77,7 @@ function HeroCard() {
           />
         </div>
       </Link>
-      <p className="mt-5 text-center text-[17px] font-medium text-mist">Every wish makes this tree more magical ✨</p>
+      <p className="eyebrow mt-4 text-center text-fog">Every wish makes this tree more magical</p>
     </div>
   );
 }
