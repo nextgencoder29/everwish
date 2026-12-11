@@ -1,36 +1,245 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Everwish
 
-## Getting Started
+An interactive digital wish-tree platform. Someone creates a tree and shares its
+link; friends hang wishes on it as ornaments; every wish opens on Christmas Day.
 
-First, run the development server:
+Stack: Next.js 16 (App Router, Cache Components) · React 19 · TypeScript ·
+Tailwind CSS v4 · Motion · Supabase (Postgres, Auth) · React Hook Form + Zod.
+Hosting: Vercel (app) + Supabase (database and auth).
+
+- [What's in it](#whats-in-it)
+- [Installation](#installation)
+- [Local development](#local-development)
+- [Tests](#tests)
+- [Deployment (Vercel + Supabase)](#deployment-vercel--supabase)
+- [Known limitations](#known-limitations)
+- [Documentation](#documentation)
+
+---
+
+## What's in it
+
+| Area | Where |
+|---|---|
+| Accounts: email sign-up with confirmation, login, logout, password reset, Google | `/sign-up`, `/sign-in`, `/forgot-password`, `/me` |
+| Tree creation wizard (7 steps, saved as you go) | `/create` |
+| Tree editor: designs, backgrounds, decorations, lights, music, history | `/t/{slug}/edit` |
+| Public tree page: wishes, counter, music player, sharing, Top Fans | `/tree/{username}/{slug}` |
+| Wishes from guests (no account) or signed-in people, signed or anonymous | `/tree/{username}/{slug}/wish` |
+| The owner's wish manager: search, filter, sort, pin, hide, delete | `/t/{slug}/wishes` |
+| Tree settings: Top Fans visibility, accepting wishes | `/t/{slug}/settings` |
+| Notifications: bell, inbox, preferences, optional email | `/me/notifications`, `/me/settings` |
+| Moderation: reports, wishes, users, trees, spam, audit log (role-based) | `/admin` |
+| Link previews and shareable images | `/tree/{username}/{slug}/image` |
+
+Permissions are enforced in the database (Row Level Security and checked
+functions), then again on the server; nothing the browser sends is trusted.
+
+---
+
+## Installation
+
+**Requirements**
+- Node.js 22 (`engines` in `package.json`) and npm.
+- Docker, for the local Supabase stack.
+- The Supabase CLI. It runs through `npx supabase`, so there's nothing to install globally.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <your-repo-url> everwish && cd everwish
+npm install
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local development
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Start Supabase.** The first run downloads the Docker images.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm run db:start        # Postgres, Auth, REST API, and Mailpit (email catcher)
+   npx supabase status     # prints the local URL and keys
+   ```
 
-## Learn More
+2. **Fill in `.env.local`** with the values `supabase status` printed:
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_…
+   NEXT_PUBLIC_SITE_URL=http://localhost:3000
+   SUPABASE_SECRET_KEY=sb_secret_…
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   The optional variables (emails, scheduled jobs) are described in `.env.example`.
+   The app runs without them.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. **Run the app**
 
-## Deploy on Vercel
+   ```bash
+   npm run dev             # http://localhost:3000
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   - Confirmation and reset emails arrive in Mailpit at <http://127.0.0.1:54324>.
+   - Google sign-in needs OAuth credentials in `supabase/.env`; copy `supabase/.env.example` to start.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. **Make yourself an admin** (optional). Sign up, confirm your email, then run:
+
+   ```bash
+   psql postgresql://postgres:postgres@127.0.0.1:54322/postgres \
+     -c "update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'you@example.com');"
+   ```
+
+**Database changes:**
+- Migrations live in `supabase/migrations/` and run in filename order.
+- `npm run db:reset` rebuilds the local database from them.
+- `npm run db:types` regenerates `src/types/database.ts` after a schema change.
+
+**Music files:** none are included yet. Put the five tracks in `public/audio/`;
+the expected names are in [docs/MUSIC_AND_SHARING.md](docs/MUSIC_AND_SHARING.md).
+Until then, the player shows "Not uploaded" and skips missing tracks.
+
+| Script | What it does |
+|---|---|
+| `npm run dev` · `build` · `start` | Next.js |
+| `npm run lint` · `typecheck` | ESLint · TypeScript |
+| `npm run db:start` · `db:reset` · `db:types` | Local Supabase · rebuild from migrations · regenerate types |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:db` | Database tests (pgTAP) |
+| `npm run test:integration` | API and auth tests against local Supabase |
+| `npm run test:e2e` | Browser tests (Playwright) against the production build |
+
+---
+
+## Tests
+
+All suites run against the local Supabase stack (`npm run db:start` first).
+
+```bash
+npm run test:db
+npm test
+npm run test:integration
+npm run build && npm run test:e2e
+```
+
+The browser tests start `next start` on port 3000 and stop it afterwards. Notable files:
+
+| File | What it covers |
+|---|---|
+| `tests/e2e/journeys.e2e.test.mjs` | One story through the real UI: register (email confirmation) → logout and login → create, customize and publish a tree → open the shared link on a phone → guest and anonymous wishes → notifications → wish management → music → Top Fans → report and admin moderation |
+| `tests/e2e/site-audit.e2e.test.mjs` | Every page, as a visitor, an owner and an admin, at phone, tablet and desktop sizes. Checks for JavaScript and console errors, failed requests, broken images, sideways scrolling, security headers and page timings. API status codes, and that no internals leak. Set `E2E_AUDIT_REPORT=report.json` for the full numbers. |
+| the other `tests/e2e/*.e2e.test.mjs` | Each feature in depth: auth, wizard, editor, public page, wishes, music and sharing, Christmas reveal, fans, notifications and admin |
+
+No music files are in the repository, so the browser tests serve a generated
+tone for `/audio/*`.
+
+---
+
+## Deployment (Vercel + Supabase)
+
+### 1. Create the Supabase project
+
+1. Create a project at <https://supabase.com/dashboard>, then apply the migrations:
+
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <project-ref>
+   npx supabase db push              # applies supabase/migrations, including catalog data
+   ```
+
+2. Configure **Authentication** in the dashboard:
+   - **URL Configuration:**
+     - Site URL: `https://<your-domain>`.
+     - Redirect URLs: `https://<your-domain>/**`.
+     - If you use preview deployments, also add `https://*-<your-team>.vercel.app/**`.
+   - **Sign In / Providers:**
+     - Email on, with **Confirm email** on.
+     - **Anonymous sign-ins** on: guests need it to leave wishes without an account.
+     - Google is optional. Set the client ID and secret, and in Google Cloud add the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`.
+   - **Email Templates:** paste `supabase/templates/confirmation.html` (subject "Confirm your Everwish account") and `supabase/templates/recovery.html` (subject "Reset your Everwish password"). They link to `/auth/confirm`, which the app needs.
+   - **Before launch:**
+     - Set a custom SMTP provider; the built-in sender allows only a few emails an hour.
+     - Turn on leaked-password protection.
+     - Consider captcha on sign-up and anonymous sign-in.
+   - **Password policy:** a minimum of 8 characters with letters and digits, to match the app's forms.
+
+3. Copy from **Project Settings → API Keys**: the project URL, the publishable key and the secret key.
+
+### 2. Deploy to Vercel
+
+1. Import the Git repository in Vercel. The framework (Next.js), build command and output are detected.
+
+2. Add these **environment variables** for Production (and Preview, pointing at a separate Supabase project if you have one):
+
+   | Variable | Value |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` |
+   | `NEXT_PUBLIC_SITE_URL` | `https://<your-domain>` (no trailing slash) |
+   | `SUPABASE_SECRET_KEY` | `sb_secret_…`, marked **Sensitive** |
+   | `CRON_SECRET` | 32+ random characters (`openssl rand -hex 32`), Sensitive |
+   | `RESEND_API_KEY`, `EMAIL_FROM` | optional: notification emails through Resend |
+
+   A missing or malformed required variable stops the app at startup with a clear error.
+
+3. **Deploy**, then add your domain under Project → Domains, and make sure
+   `NEXT_PUBLIC_SITE_URL` and the Supabase Site URL match it.
+
+4. **Scheduled jobs.** `vercel.json` declares two schedules for notification
+   emails and Christmas Day alerts:
+   - `notifications-instant`: every 15 minutes, calls `POST /api/jobs/notifications`.
+   - `notifications-daily`: at 08:00 UTC, calls `POST /api/jobs/notifications/daily`.
+
+   Vercel sends `Authorization: Bearer $CRON_SECRET`, and the routes refuse any call without it.
+
+   To run a job by hand:
+
+   ```bash
+   curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://<your-domain>/api/jobs/notifications
+   ```
+
+5. **Music.** Commit the audio files to `public/audio/` (see above) and redeploy.
+
+### 3. After the first deploy
+
+- [ ] Sign up on the live site, confirm the email, and sign in.
+- [ ] Make yourself an admin. In the Supabase SQL editor, run:
+  ```sql
+  update public.profiles set role = 'admin'
+   where id = (select id from auth.users where email = 'you@example.com');
+  ```
+- [ ] Create and publish a tree, open its link in a private window, and leave a wish.
+- [ ] Check that a link preview shows the tree picture (paste the link into a chat).
+- [ ] In Vercel → Project → Schedules, check that both schedules ran.
+
+### Security notes
+
+- **Headers on every response** (`next.config.ts`):
+  - `X-Frame-Options: DENY` and CSP `frame-ancestors 'none'`;
+  - `nosniff`;
+  - a strict Referrer-Policy;
+  - Permissions-Policy;
+  - HSTS.
+
+  `X-Powered-By` is off.
+- **Secret key:** `SUPABASE_SECRET_KEY` is read only by server-only modules (`import "server-only"`). It never reaches the browser.
+- **Wish rate limits:** they use the client address from `x-forwarded-for`. Vercel sets that header itself, so visitors can't spoof it. Behind another proxy, make sure the proxy overwrites it.
+- **Sign-in redirects:** `?next=` only accepts paths on this site.
+
+---
+
+## Known limitations
+
+- **Home page:** `/` is a functional placeholder until its design is delivered.
+- **Music:** no audio files are included yet (see *Music files* above). Playback has been tested only with generated tones.
+- **Email:** notification emails need `RESEND_API_KEY` and `EMAIL_FROM`. Without them, in-app notifications still work, and emails stay queued (none are sent).
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database & authentication](docs/DATABASE_AND_AUTH.md): migrations, schema, RLS, auth flows, environment variables
+- [Tree creation wizard](docs/TREE_WIZARD.md)
+- [Tree customization engine](docs/CUSTOMIZATION_ENGINE.md)
+- [Public tree page](docs/PUBLIC_TREE_PAGE.md)
+- [Wish system](docs/WISH_SYSTEM.md)
+- [Music and sharing](docs/MUSIC_AND_SHARING.md): music file names go in `public/audio/`
+- [Christmas reveal](docs/CHRISTMAS_REVEAL.md)
+- [Top Fans, notifications and administration](docs/FANS_NOTIFICATIONS_ADMIN.md)
+- [Design intake](docs/design-intake/design-inventory.md)

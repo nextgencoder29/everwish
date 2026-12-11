@@ -1,26 +1,90 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Everwish design tokens, sampled from the owner's asset-pack sheet (batch 01).
+ * Approximate until exact values arrive from the Figma files.
+ */
+@theme {
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+
+  --color-night-950: #00070f;
+  --color-night-900: #020b14;
+  --color-night-850: #06111c;
+  --color-night-800: #0b1622;
+  --color-line: #1d2733;
+  --color-gold-100: #f9e192;
+  --color-gold-300: #f2d27c;
+  --color-gold-400: #fed072;
+  --color-gold-500: #f8b74e;
+  --color-gold-muted: #8a7c51;
+  --color-ink-on-gold: #1f1606;
+  --color-snow: #fdfdfe;
+  --color-mist: #c9cbd0;
+  --color-fog: #8b9099;
+  --color-paper: #f7f8f3;
+  --color-danger: #f28b82;
+  --color-ok: #9be3a6;
+
+  --shadow-gold-glow: 0 0 0 1px rgb(254 208 114 / 0.35), 0 0 18px rgb(248 183 78 / 0.35);
+  --shadow-ring-glow: 0 0 12px rgb(248 183 78 / 0.25);
+
+  --animate-twinkle: twinkle 2.4s ease-in-out infinite;
+  --animate-snowfall: snowfall linear infinite;
+  --animate-wave: wave 0.9s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@keyframes wave {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1.15); }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@keyframes wish-arrive {
+  0% { transform: scale(0.6); opacity: 0; }
+  45% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Loading skeletons */
+@keyframes shimmer {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes snowfall {
+  from { top: -4%; transform: translateX(0); }
+  50% { transform: translateX(12px); }
+  to { top: 104%; transform: translateX(-6px); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-night-950);
+  color: var(--color-snow);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* A received wish hanging on the tree: a gentle sway from its thread. */
+@keyframes ornament-sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+/* An opened-on-Christmas wish nobody has read yet. */
+@keyframes ornament-ready {
+  0%, 100% { filter: drop-shadow(0 0 3px rgb(254 208 114 / 0.5)); }
+  50% { filter: drop-shadow(0 0 10px rgb(254 208 114 / 0.95)); }
 }

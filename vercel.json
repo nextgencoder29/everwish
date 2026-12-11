@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "schedules": {
+    "notifications-instant": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/jobs/notifications",
+      "requestMethod": "POST"
+    },
+    "notifications-daily": {
+      "schedule": "0 8 * * *",
+      "path": "/api/jobs/notifications/daily",
+      "requestMethod": "POST"
+    }
+  }
+}

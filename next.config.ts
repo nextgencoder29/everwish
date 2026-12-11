@@ -1,8 +1,30 @@
 import type { NextConfig } from "next";
 
+// Sent with every response. The CSP only sets the directives that need no
+// per-request nonce, so static and partially prerendered pages keep working.
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+];
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
+  poweredByHeader: false,
+  images: {
+    // Artwork, plus the tree's link-preview card (shown resized in the share panel).
+    localPatterns: [{ pathname: "/assets/**", search: "" }, { pathname: "/tree/**", search: "?format=og" }],
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  // The tree image route reads the artwork and fonts from disk.
+  outputFileTracingIncludes: {
+    "/tree/[username]/[slug]/image": ["./public/assets/**/*", "./assets/fonts/*.woff"],
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
