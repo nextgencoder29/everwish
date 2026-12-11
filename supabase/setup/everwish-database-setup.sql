@@ -4840,6 +4840,23 @@ update public.backgrounds
    set image_path = '/assets/scenes/' || id || '.jpg'
  where image_path is distinct from '/assets/scenes/' || id || '.jpg';
 
+-- ====================================================================
+-- 20261211000500_classic_pine_clean_edges.sql
+-- ====================================================================
+
+-- =============================================================================
+-- Everwish 0023 · Classic Pine without the white edge
+--
+-- The Classic Pine cut-out kept a thin white rim from its white background
+-- (visible on dark and red scenes). The cleaned picture is a new file, so no
+-- browser or image cache can show the old one. Same shape, so the geometry
+-- set in 0021 still fits.
+-- =============================================================================
+
+update public.tree_templates
+   set image_path = '/assets/tree-designs/classic-pine-clean.png'
+ where id = 'classic-pine';
+
 -- Record the migrations as applied (what `supabase db push` checks)
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -4865,7 +4882,8 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('20261211000100', 'christmas_carols'),
   ('20261211000200', 'new_backgrounds'),
   ('20261211000300', 'new_tree_designs'),
-  ('20261211000400', 'scene_image_paths')
+  ('20261211000400', 'scene_image_paths'),
+  ('20261211000500', 'classic_pine_clean_edges')
 on conflict (version) do nothing;
 
 commit;

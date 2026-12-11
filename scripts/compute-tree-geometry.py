@@ -56,6 +56,10 @@ def templates_from_migrations():
             for tid, image in UPDATE_ROW.findall(m.group(0)):
                 if tid in found:
                     found[tid] = image
+        # ... or one design at a time: update ... set image_path = '/assets/...' where id = '...'
+        for image, tid in re.findall(r"update public\.tree_templates\s+set image_path = '(/assets/[^']+)'\s+where id = '([a-z0-9-]+)'", sql):
+            if tid in found:
+                found[tid] = image
     return list(found.items())
 
 

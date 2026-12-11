@@ -134,31 +134,79 @@ const BAUBLES: Array<[number, number, string, number]> = [
   [17.1, 59.3, "bauble-silver", 9],
   [49.3, 59.3, "bauble-red", 10],
   [81.5, 59.3, "bauble-gold", 9],
-  [33.5, 66.5, "gift-white", 9],
+  [33.5, 66.5, "bauble-ruby", 8],
   [66.5, 67.5, "bauble-rose-gold", 9],
   [14.5, 74, "bauble-amber", 9],
   [49.3, 73.4, "bauble-frosted", 10],
   [85, 74, "bauble-blue", 9],
   [30.5, 84, "bauble-gold", 10],
-  [57.5, 85.5, "gift-red", 11],
+  [60, 86, "bauble-candy-swirl", 9],
   [78.5, 85, "bauble-silver", 9],
 ];
+
+type Present = { x: number; bottom: number; width: number; box: string; ribbon: string; flip?: boolean };
+
+/** Presents under the tree, back to front. x and width are % of the tree's width; bottom is % of its height. */
+const PRESENTS: Present[] = [
+  { x: 15, bottom: 101, width: 15, box: "#1f6b62", ribbon: "#e9b766" },
+  { x: 85, bottom: 101, width: 15, box: "#2b5fae", ribbon: "#e8edf3", flip: true },
+  { x: 30, bottom: 104, width: 24, box: "#c8222f", ribbon: "#f2c55c" },
+  { x: 69, bottom: 104, width: 25, box: "#e3a93a", ribbon: "#b3162a", flip: true },
+  { x: 49, bottom: 107, width: 18, box: "#f4ead9", ribbon: "#c8222f" },
+];
+
+/** A wrapped present: shaded box, lid, ribbon and bow, drawn so it stays sharp at any size. */
+function GiftBox({ x, bottom, width, box, ribbon, flip }: Present) {
+  const id = `gift-${box.slice(1)}-${ribbon.slice(1)}`;
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      className="absolute drop-shadow-[0_6px_8px_rgb(0_0_0/0.45)]"
+      style={{ left: `${x}%`, bottom: `${100 - bottom}%`, width: `${width}%`, transform: `translateX(-50%)${flip ? " scaleX(-1)" : ""}` }}
+    >
+      <defs>
+        <linearGradient id={`${id}-shade`} x1="0" x2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.22" />
+          <stop offset="0.55" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.3" />
+        </linearGradient>
+      </defs>
+      {/* bow */}
+      <path d="M50 33 C38 10 18 14 26 28 C30 34 42 34 50 33Z" fill={ribbon} />
+      <path d="M50 33 C62 10 82 14 74 28 C70 34 58 34 50 33Z" fill={ribbon} />
+      <path d="M50 33 C38 10 18 14 26 28 C30 34 42 34 50 33Z M50 33 C62 10 82 14 74 28 C70 34 58 34 50 33Z" fill="#000" opacity="0.12" />
+      {/* body and lid */}
+      <rect x="9" y="44" width="82" height="55" rx="3" fill={box} />
+      <rect x="9" y="44" width="82" height="55" rx="3" fill={`url(#${id}-shade)`} />
+      <rect x="4" y="31" width="92" height="16" rx="3" fill={box} />
+      <rect x="4" y="31" width="92" height="16" rx="3" fill={`url(#${id}-shade)`} />
+      <rect x="9" y="47" width="82" height="4" fill="#000" opacity="0.18" />
+      {/* ribbon */}
+      <rect x="43" y="31" width="14" height="68" fill={ribbon} />
+      <rect x="43" y="31" width="14" height="68" fill={`url(#${id}-shade)`} />
+      <circle cx="50" cy="32" r="6" fill={ribbon} />
+      <circle cx="48" cy="30" r="2.2" fill="#fff" opacity="0.45" />
+    </svg>
+  );
+}
 
 function HeroTree() {
   return (
     <div aria-hidden className="relative hidden h-[min(80vh,46rem)] items-end justify-center lg:flex">
       {/* warm halo behind the tree */}
       <div className="absolute inset-x-[8%] top-[12%] bottom-[10%] rounded-full bg-[radial-gradient(closest-side,rgb(255_196_120/0.32),rgb(255_150_90/0.12)_55%,transparent)] blur-2xl" />
-      <div className="relative h-[94%]" style={{ aspectRatio: CLASSIC_PINE.aspect }} data-testid="hero-tree">
+      <div className="relative mb-[7%] h-[86%]" style={{ aspectRatio: CLASSIC_PINE.aspect }} data-testid="hero-tree">
+        {/* the ground: a soft dark shadow the tree and presents stand on */}
+        <div className="absolute -inset-x-[14%] top-[93%] h-[16%] rounded-[50%] bg-[radial-gradient(closest-side,rgb(20_2_5/0.75),rgb(20_2_5/0.35)_60%,transparent)]" />
         <Image
-          src="/assets/tree-designs/classic-pine.png"
+          src="/assets/tree-designs/classic-pine-clean.png"
           alt=""
           fill
           priority
           sizes="(min-width: 1280px) 560px, 44vw"
           className="object-contain drop-shadow-[0_0_26px_rgb(248_183_78/0.35)]"
         />
-        <TreeLights points={CLASSIC_PINE.lights} style="multicolor" />
+        <TreeLights points={CLASSIC_PINE.lights} style="multicolor" testId="hero-light" />
         {BAUBLES.map(([x, y, ornament, size], i) => (
           <span key={i} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, aspectRatio: 1 }}>
             <Image src={`/assets/ornaments/${ornament}.png`} alt="" fill sizes="64px" className="object-contain drop-shadow-[0_4px_6px_rgb(0_0_0/0.35)]" />
@@ -170,6 +218,9 @@ function HeroTree() {
         >
           <Image src="/assets/ornaments/star-gold.png" alt="" fill sizes="120px" className="object-contain" />
         </span>
+        {PRESENTS.map((g, i) => (
+          <GiftBox key={i} {...g} />
+        ))}
       </div>
       <GoldOrnament className="absolute top-0 right-0 w-40 rotate-12" />
       {[

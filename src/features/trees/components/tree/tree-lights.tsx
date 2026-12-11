@@ -2,7 +2,7 @@ import { LIGHT_STYLES } from "../../engine/config";
 import type { LightStyle, Point } from "../../engine/types";
 
 /** Fairy lights at the design's light points, in the chosen style. */
-export function TreeLights({ points, style }: { points: Point[]; style: LightStyle }) {
+export function TreeLights({ points, style, testId = "tree-light" }: { points: Point[]; style: LightStyle; testId?: string }) {
   const colors = (LIGHT_STYLES.find((s) => s.id === style) ?? LIGHT_STYLES[0]).colors;
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0" data-light-style={style}>
@@ -11,7 +11,7 @@ export function TreeLights({ points, style }: { points: Point[]; style: LightSty
         return (
           <span
             key={i}
-            data-testid="tree-light"
+            data-testid={testId}
             className="absolute size-[3.2%] -translate-x-1/2 -translate-y-1/2 animate-twinkle rounded-full"
             style={{
               left: `${x}%`,
