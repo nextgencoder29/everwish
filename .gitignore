@@ -48,3 +48,4 @@ supabase/.branches
 # test output
 /test-results
 /playwright-report
+__pycache__/
