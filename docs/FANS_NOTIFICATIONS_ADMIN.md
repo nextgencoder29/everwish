@@ -93,9 +93,10 @@ Authorization: Bearer $JOBS_SECRET   (or $CRON_SECRET)
 - The job queues the Christmas alerts (once per tree per year, idempotent), claims due emails
   with row locks (so overlapping runs never double-send), sends them, and records the result.
   Failures are retried, up to 5 attempts.
-- **Provider.** Resend over HTTP (`src/features/notifications/email-driver.ts`). Swap that
-  one file to use another provider.
-- **Without `RESEND_API_KEY` and `EMAIL_FROM`** nothing is sent, the queue keeps the emails,
+- **Provider** (`src/features/notifications/email-driver.ts`): Resend over HTTP when
+  `RESEND_API_KEY` and `EMAIL_FROM` are set, otherwise SMTP (Gmail by default) when
+  `SMTP_USER` and `SMTP_PASSWORD` are set.
+- **Without either provider** nothing is sent, the queue keeps the emails,
   and in-app notifications work as normal.
 - **Without `JOBS_SECRET` or `CRON_SECRET`** the job routes answer 401 to everyone.
 
@@ -103,7 +104,10 @@ Authorization: Bearer $JOBS_SECRET   (or $CRON_SECRET)
 |---|---|---|
 | `JOBS_SECRET` / `CRON_SECRET` | to run the job | 32+ random characters (`openssl rand -hex 32`); `CRON_SECRET` is the one Vercel's scheduler sends |
 | `RESEND_API_KEY` | to send email | Resend API key |
-| `EMAIL_FROM` | to send email | e.g. `Everwish <hello@your-domain.com>`, on a domain verified with Resend |
+| `EMAIL_FROM` | with Resend | e.g. `Everwish <hello@your-domain.com>`, on a domain verified with Resend; optional with Gmail |
+| `SMTP_USER` | to send with Gmail | the Gmail address that sends the emails |
+| `SMTP_PASSWORD` | to send with Gmail | a Google App Password (needs 2-Step Verification); spaces are ignored |
+| `SMTP_HOST`, `SMTP_PORT` | no | another SMTP server; default `smtp.gmail.com`, `465` |
 
 ## 4. Reporting
 

@@ -184,7 +184,7 @@ track lengths and missing files.
    | `NEXT_PUBLIC_SITE_URL` | `https://<your-domain>` (no trailing slash) |
    | `SUPABASE_SECRET_KEY` | `sb_secret_…`, marked **Sensitive** |
    | `CRON_SECRET` | 32+ random characters (`openssl rand -hex 32`), Sensitive |
-   | `RESEND_API_KEY`, `EMAIL_FROM` | optional: notification emails through Resend |
+   | `RESEND_API_KEY`, `EMAIL_FROM` or `SMTP_USER`, `SMTP_PASSWORD` | optional: notification emails through Resend, or free through Gmail |
 
    A missing or malformed required variable stops the app at startup with a clear error.
 
@@ -239,7 +239,7 @@ track lengths and missing files.
 
 - **Home page:** `/` is a functional placeholder until its design is delivered.
 - **Music:** the included tracks are simple synthesized pieces (piano, bells, music box, pads), not studio recordings. Replace them with your own for a richer sound (see *Music files* above).
-- **Email:** notification emails need `RESEND_API_KEY` and `EMAIL_FROM`. Without them, in-app notifications still work, and emails stay queued (none are sent).
+- **Email:** notification emails need `RESEND_API_KEY` and `EMAIL_FROM` (Resend), or `SMTP_USER` and `SMTP_PASSWORD` (a Gmail address and App Password). Without them, in-app notifications still work, and emails stay queued (none are sent).
 
 ## Documentation
 

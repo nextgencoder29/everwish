@@ -148,7 +148,8 @@ Supabase Auth and mirrored in the Zod schemas, so users see errors before submit
 | `JOBS_SECRET` | server only, optional | 32+ random characters | Bearer secret for `/api/jobs/notifications` (and `/daily`), for any scheduler |
 | `CRON_SECRET` | server only, optional | 32+ random characters | Same, for Vercel's scheduler (`vercel.json` → `schedules`), which sends it automatically |
 | `RESEND_API_KEY` | server only, optional | `re_…` | Resend dashboard. Unset: no emails are sent |
-| `EMAIL_FROM` | server only, optional | `Everwish <hello@example.com>` | A sender on a domain verified with Resend |
+| `EMAIL_FROM` | server only, optional | `Everwish <hello@example.com>` | A sender on a domain verified with Resend; optional with Gmail |
+| `SMTP_USER`, `SMTP_PASSWORD` | server only, optional | `you@gmail.com`, App Password | Free alternative to Resend: sends through Gmail |
 
 These are validated at startup (`src/lib/env.ts`, `src/lib/env.server.ts`), so a
 missing or invalid value fails immediately.
