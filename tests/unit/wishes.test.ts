@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { spamReason, submitError, submitWishSchema, wishFormSchema } from "@/features/wishes/rules";
+import { MESSAGE_MAX, spamReason, submitError, submitWishSchema, wishFormSchema } from "@/features/wishes/rules";
 import { DEFAULT_QUERY, ownerQueryHref, parseOwnerQuery } from "@/features/wishes/owner-query";
 import { pageHref } from "@/features/trees/urls";
 
@@ -17,9 +17,11 @@ describe("wish form rules (same as the database's)", () => {
     expect(wishFormSchema.safeParse({ ...valid, senderName: "x".repeat(41) }).success).toBe(false);
   });
 
-  it("needs a message of 1–1000 characters, a card and an ornament", () => {
+  it("needs a message of 1–2000 characters, a card and an ornament", () => {
+    expect(MESSAGE_MAX).toBe(2000);
     expect(wishFormSchema.safeParse({ ...valid, message: "   " }).success).toBe(false);
-    expect(wishFormSchema.safeParse({ ...valid, message: "a ".repeat(501) }).success).toBe(false);
+    expect(wishFormSchema.safeParse({ ...valid, message: "a ".repeat(1000) }).success).toBe(true);
+    expect(wishFormSchema.safeParse({ ...valid, message: "a ".repeat(1001) }).success).toBe(false);
     expect(wishFormSchema.safeParse({ ...valid, designId: "" }).success).toBe(false);
     expect(wishFormSchema.safeParse({ ...valid, decorationId: "" }).success).toBe(false);
   });

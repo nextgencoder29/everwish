@@ -217,7 +217,7 @@ Request ─▶ proxy.ts (refresh session cookie)
   - per-user and per-tree rate limits, checked inside `create_wish`;
   - a captcha (Cloudflare Turnstile, natively supported by Supabase Auth) on anonymous
     sign-in;
-  - message length capped at 1000 characters, matching the "0/1000" counter on your cards;
+  - message length capped at 2000 characters (raised from the "0/1000" on the original cards);
   - a report flow.
 
 ---
@@ -278,7 +278,7 @@ erDiagram
 
 **`wish_contents`**: sealed. RLS is on **with no SELECT policies at all**, so it can only
 be read through `read_wish()`.
-`wish_id PK → wishes`, `author_id uuid → profiles`, `message text (≤1000)`,
+`wish_id PK → wishes`, `author_id uuid → profiles`, `message text (≤2000)`,
 `signature text`, `hints jsonb` (for "let them guess").
 
 Keeping `author_id` here, rather than on `wishes`, means an anonymous writer's identity
@@ -435,7 +435,7 @@ TreePage  (/t/[slug])
 
 WishComposer  (/t/[slug]/wish, Stepper)
 ├─ Step 1: WishCard (editable: "Dear {owner}", TextArea, StarterPrompts,
-│          signature, CharCounter 0/1000) · IdentityModePicker
+│          signature, CharCounter 0/2000) · IdentityModePicker
 ├─ Step 2: OrnamentPicker (← catalog.ornaments) · CardThemePicker · TraitPicker
 └─ Step 3: Review → Hang my wish → success animation → back to tree with ornament highlighted
 

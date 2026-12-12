@@ -80,8 +80,8 @@ select throws_ok($$ select * from public.submit_wish('50000000-0000-0000-0000-00
                  'P0001', 'TREE_NOT_FOUND', 'unknown tree');
 select throws_ok($$ select * from public.submit_wish('50000000-0000-0000-0000-00000000000c', 'wishTreeA', '   ', 'bell', 'holly', 'secret') $$,
                  'P0001', 'INVALID_MESSAGE', 'an empty message is refused');
-select throws_ok($$ select * from public.submit_wish('50000000-0000-0000-0000-00000000000c', 'wishTreeA', repeat('ab ', 334), 'bell', 'holly', 'secret') $$,
-                 'P0001', 'INVALID_MESSAGE', 'more than 1000 characters is refused');
+select throws_ok($$ select * from public.submit_wish('50000000-0000-0000-0000-00000000000c', 'wishTreeA', repeat('ab ', 668), 'bell', 'holly', 'secret') $$,
+                 'P0001', 'INVALID_MESSAGE', 'more than 2000 characters is refused');
 select throws_ok($$ select * from public.submit_wish('50000000-0000-0000-0000-00000000000c', 'wishTreeA', 'hi', 'bell', 'holly', 'signed', '  ') $$,
                  'P0001', 'SIGNATURE_REQUIRED', 'a signed wish needs a name');
 select throws_ok($$ select * from public.submit_wish('50000000-0000-0000-0000-00000000000c', 'wishTreeA', 'hi', 'bell', 'holly', 'signed', repeat('n', 41)) $$,

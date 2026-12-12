@@ -57,7 +57,7 @@ The 12 tables you asked for map as follows, plus two additions:
 - a primary key (UUID, or a stable text ID for catalog items);
 - foreign keys with deliberate delete behaviour (deleting a tree removes its wishes,
   contents, notifications, visitors, fan stats and reports);
-- CHECK constraints (lengths, formats, 1000-character messages, at most 3 traits and
+- CHECK constraints (lengths, formats, 2000-character messages, at most 3 traits and
   3 hints, and a signed wish must have a name while a secret wish must not);
 - `created_at`, plus `updated_at` maintained by a trigger;
 - indexes on every foreign key and on every pattern the app queries;

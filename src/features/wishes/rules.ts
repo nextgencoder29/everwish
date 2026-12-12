@@ -5,7 +5,7 @@ import { z } from "zod";
  * SQL, submit_wish (which enforces them again). Keep the three in step.
  */
 export const NAME_MAX = 40;
-export const MESSAGE_MAX = 1000;
+export const MESSAGE_MAX = 2000;
 export const MAX_LINKS = 2;
 export const MAX_REPEAT = 24; // one character repeated 25+ times is spam
 

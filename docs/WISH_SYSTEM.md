@@ -14,7 +14,7 @@ Visitors leave wishes on a friend's tree; the tree's owner reads and manages the
 | Step | What happens |
 |---|---|
 | 1 · From | sender name (1–40), or **Send anonymously**: the name is then not saved at all |
-| 2 · Your wish | message (1–1000), with a counter; optional "Let everyone read it once it opens on Christmas Day" |
+| 2 · Your wish | message (1–2000), with a counter; optional "Let everyone read it once it opens on Christmas Day" |
 | 3 · Card & ornament | one of the wish cards (holly, snowflake, cherry blossom) and the ornament the wish hangs as |
 | 4 · Preview | the card exactly as the owner will get it, plus ornament, sender, who can read it, and when; each with an edit shortcut |
 | Send | "Hang my wish" → the ornament drops on its thread, swings, sparkles; the tree's new counter; **See it on the tree** (jumps to the wish, highlighted) or **Write another wish** |
@@ -71,7 +71,7 @@ visible wishes, so the owner's tree updates the moment the wish is saved.
 
 | Concern | Where | Rule |
 |---|---|---|
-| Server-side validation | server action (Zod) and `submit_wish` | name 1–40 (signed), message 1–1000, active card and ornament, tree exists and is open |
+| Server-side validation | server action (Zod) and `submit_wish` | name 1–40 (signed), message 1–2000, active card and ornament, tree exists and is open |
 | Only the server writes | grants | `submit_wish` is executable by `service_role` only; the old client-callable `create_wish` is removed, so no check can be skipped by calling the API directly |
 | Rate limiting | `submit_wish` | 10 wishes / 10 min per writer (all trees); 30 / hour per hashed client address (`wish_rate_events`, cleaned after a day); Supabase limits guest sign-ins per address |
 | Spam | form, server, `submit_wish` (`wish_spam_reason`) | more than 2 links, or one character repeated 25+ times; honeypot; form-token timing |

@@ -185,8 +185,17 @@ select throws_ok($$ select * from tests.create_wish((select slug from t_tree), '
                  'P0001', 'SIGNATURE_REQUIRED', 'signed wishes need a name');
 select throws_ok($$ select * from tests.create_wish((select slug from t_tree), 'x', 'not-real', 'holly', 'secret') $$,
                  'P0001', 'INVALID_DECORATION', 'decoration must exist');
-select throws_ok($$ select * from tests.create_wish((select slug from t_tree), repeat('a', 1001), 'bauble-red', 'holly', 'secret') $$,
-                 'P0001', 'INVALID_MESSAGE', 'message is limited to 1000 characters');
+select throws_ok($$ select * from tests.create_wish((select slug from t_tree), repeat('a', 2001), 'bauble-red', 'holly', 'secret') $$,
+                 'P0001', 'INVALID_MESSAGE', 'message is limited to 2000 characters');
+-- accepted, then rolled back (the sentinel error undoes it) so later counts are unchanged
+select throws_ok($$ do $d$ begin
+                      perform * from tests.create_wish((select slug from t_tree), left(repeat('Merry Christmas to you all. ', 80), 2000), 'bauble-red', 'holly', 'secret');
+                      raise exception 'ACCEPTED';
+                    end $d$ $$,
+                 'P0001', 'ACCEPTED', 'a 2000-character wish is accepted');
+select is((select pg_get_constraintdef(oid) from pg_constraint where conname = 'wish_contents_message_check'),
+          'CHECK (((char_length(TRIM(BOTH FROM message)) >= 1) AND (char_length(TRIM(BOTH FROM message)) <= 2000)))',
+          'the stored message is capped at 2000 characters too');
 select throws_ok($$ select * from tests.create_wish('missing1', 'x', 'bauble-red', 'holly', 'secret') $$,
                  'P0001', 'TREE_NOT_FOUND', 'unknown tree');
 select throws_ok($$ insert into public.wishes (tree_id, position, decoration_id, design_id, display_name)

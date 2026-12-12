@@ -138,6 +138,13 @@ describe("wish system: visitor to owner", () => {
     await page.getByLabel(/^Your wish for/).fill("visit https://a.example https://b.example https://c.example");
     await next(page);
     await page.getByText("Please keep it to 2 links or fewer.").waitFor();
+    // Up to 2000 characters: a full-length wish fits, the box stops there, the counter shows it.
+    const box = page.getByLabel(/^Your wish for/);
+    await box.fill("");
+    await page.getByText("0/2000").waitFor();
+    await box.fill("Merry Christmas! ".repeat(120)); // 2040 characters
+    assert.equal((await box.inputValue()).length, 2000);
+    await page.getByText("2000/2000").waitFor();
     await page.getByLabel(/^Your wish for/).fill("Merry Christmas, Ivy!\nMay your year sparkle.");
     await page.getByTestId("wish-public").check();
     await next(page);
