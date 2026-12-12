@@ -188,19 +188,26 @@ export function MusicPlayer({
   useEffect(() => engine.current?.setMuted(prefs.muted), [prefs.muted]);
   useEffect(() => engine.current?.setCrossfade(prefs.crossfade), [prefs.crossfade]);
 
-  // Autoplay blocked by the browser: start on the first tap or key press elsewhere on the page.
+  // Autoplay blocked by the browser: start on the visitor's very first touch, press or key
+  // anywhere on the page. Listening to the earliest events the browser accepts as a
+  // gesture (not only "click") means a tap on a phone starts the music at once.
   useEffect(() => {
     if (status !== "blocked") return;
-    const start = (ev: Event) => {
+    let trying = false;
+    const start = async (ev: Event) => {
+      if (trying || !wantPlay.current) return;
       if (root.current?.contains(ev.target as Node)) return; // the player's own buttons handle themselves
-      if (!wantPlay.current) return;
-      void engine.current?.play(undefined, { gesture: true });
+      if (ev instanceof KeyboardEvent && (ev.key === "Escape" || ev.repeat)) return;
+      // Only events browsers count as a gesture: a mouse press, the end of a touch, a key.
+      if (ev instanceof PointerEvent && (ev.type === "pointerdown") !== (ev.pointerType === "mouse")) return;
+      trying = true;
+      await engine.current?.play(undefined, { gesture: true });
+      trying = false; // still blocked (e.g. the touch was a scroll): the next touch tries again
     };
-    document.addEventListener("click", start, true);
-    document.addEventListener("keydown", start, true);
+    const events = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
+    for (const name of events) document.addEventListener(name, start, { capture: true, passive: true });
     return () => {
-      document.removeEventListener("click", start, true);
-      document.removeEventListener("keydown", start, true);
+      for (const name of events) document.removeEventListener(name, start, { capture: true });
     };
   }, [status]);
 

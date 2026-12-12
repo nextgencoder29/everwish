@@ -124,6 +124,31 @@ describe("music player", () => {
     await context.close();
   });
 
+  test("autoplay starts on the very first press or touch, not only a full click", async () => {
+    // Desktop: pressing the mouse button is enough (no click needed).
+    const desk = await visitor();
+    await open(desk.page, tree.path);
+    await status(desk.page, "blocked");
+    const box = await desk.page.getByTestId("owner-name").boundingBox();
+    await desk.page.mouse.move(box.x + 5, box.y + 5);
+    await desk.page.mouse.down();
+    await status(desk.page, "playing");
+    await desk.page.mouse.up();
+    await desk.context.close();
+
+    // Phone: a tap anywhere on the tree starts it.
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await ctx.route("**/audio/**", (route) => route.fulfill({ status: 200, contentType: "audio/wav", body: tone(30) }));
+    const page = await ctx.newPage();
+    await open(page, tree.path);
+    await status(page, "blocked");
+    const at = await page.getByTestId("owner-name").boundingBox();
+    await page.touchscreen.tap(at.x + 5, at.y + 5);
+    await status(page, "playing");
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-testid="music-time"]')].some((el) => el.textContent !== "0:00"));
+    await ctx.close();
+  });
+
   test("no autoplay when the owner turned it off, or the listener did", async () => {
     const quiet = await publishTree("Quinn");
     const [{ id }] = await rest(`/rest/v1/trees?slug=eq.${quiet.slug}&select=id`);
