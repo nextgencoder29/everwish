@@ -306,4 +306,26 @@ describe("tree customization editor", () => {
     await page.getByText("Holly's wishing tree").first().waitFor();
     await context.close();
   });
+  test("red heart: an ornament and a tree topper", async () => {
+    const owner = await ownerWithTree([]);
+    const { context, page } = await signIn(owner.email, `/t/${owner.slug}/edit`);
+    await visible(page, "tree-stage").waitFor();
+    await page.getByRole("button", { name: "Add Red Heart", exact: true }).click();
+    await page.getByRole("button", { name: "Add Red Heart topper", exact: true }).click();
+    assert.equal(await page.getByRole("button", { name: "Add Pink Heart", exact: true }).count(), 1, "the original heart is now Pink Heart");
+    await page.getByRole("button", { name: "Preview" }).click();
+    await shot(page, "red-heart");
+    await page.getByRole("button", { name: "Exit preview" }).click();
+    await saveAndWait(page);
+    const placed = await placementsOf(owner.treeId);
+    assert.deepEqual(placed.map((p) => p.decoration_id).sort(), ["heart-red", "heart-red-topper"]);
+    const topper = placed.find((p) => p.decoration_id === "heart-red-topper");
+    const heart = placed.find((p) => p.decoration_id === "heart-red");
+    assert.ok(topper.y < heart.y && topper.y < 20, `the topper sits at the tip (y=${topper.y})`);
+
+    // HD artwork is served
+    const res = await page.request.get(`${BASE}/assets/ornaments-hd/heart-red.png`);
+    assert.equal(res.status(), 200);
+    await context.close();
+  });
 });

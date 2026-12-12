@@ -79,7 +79,7 @@ select is(
 
 select is((select count(*)::int from public.tree_templates),  9, 'catalog: 9 tree designs');
 select is((select count(*)::int from public.backgrounds),     5, 'catalog: 5 backgrounds');
-select is((select count(*)::int from public.decorations),    24, 'catalog: 24 ornaments');
+select is((select count(*)::int from public.decorations),    26, 'catalog: 26 decorations');
 select is((select count(*)::int from public.wish_designs),    3, 'catalog: 3 wish card designs');
 select is((select count(*)::int from public.music_tracks),    9, 'catalog: 5 Everwish tracks + 4 carols');
 
@@ -408,7 +408,7 @@ select is((select count(*)::int from public.wish_contents where wish_id in (sele
 
 -- ---------- Catalog is read-only to clients ------------------------------------------
 select tests.act_as_visitor();
-select ok((select count(*) from public.decorations) = 24, 'visitors can read the catalog');
+select ok((select count(*) from public.decorations) = 26, 'visitors can read the catalog');
 select throws_ok($$ insert into public.decorations (id, name, category, image_path) values ('x', 'x', 'other', '/assets/x.png') $$,
                  '42501', null, 'catalog cannot be modified by clients');
 select tests.reset_actor();

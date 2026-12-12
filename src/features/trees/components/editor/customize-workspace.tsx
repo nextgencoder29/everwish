@@ -141,7 +141,7 @@ export function CustomizeWorkspace({ catalog, index, state, dispatch, title, use
                   <button
                     key={d.id}
                     type="button"
-                    aria-label={`Add ${d.name}`}
+                    aria-label={d.kind === "topper" ? `Add ${d.name} topper` : `Add ${d.name}`}
                     title={d.kind === "topper" ? `${d.name} (topper)` : d.name}
                     disabled={count >= LIMITS.maxDecorations && d.kind !== "topper"}
                     onClick={() => dispatch({ type: "add", decorationId: d.id })}
