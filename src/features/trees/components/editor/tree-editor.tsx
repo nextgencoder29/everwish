@@ -26,11 +26,13 @@ import type { TreeConfig } from "../../engine/types";
 import { loadCurrent, loadVersion, saveCustomization, type HistoryEntry } from "../../customization-actions";
 import { TreeCanvas } from "../tree/tree-canvas";
 import { CustomizeWorkspace } from "./customize-workspace";
+import { TreeNameForm } from "./tree-name-form";
 import { treePath } from "../../urls";
 
 type Props = {
   slug: string;
   title: string;
+  ownerName: string;
   username: string | null;
   catalog: Catalog;
   initialConfig: TreeConfig;
@@ -40,13 +42,15 @@ type Props = {
 
 type Notice = { kind: "info" | "error" | "conflict"; text: string } | null;
 
-export function TreeEditor({ slug, title, username, catalog, initialConfig, initialVersion, initialHistory }: Props) {
+export function TreeEditor({ slug, title: initialTitle, ownerName: initialOwnerName, username, catalog, initialConfig, initialVersion, initialHistory }: Props) {
   const index = useMemo(() => indexCatalog(catalog), [catalog]);
   const reducer = useMemo(() => createEditorReducer(index), [index]);
   const [state, dispatch] = useReducer(reducer, initialConfig, initEditor);
 
   const [saved, setSaved] = useState({ config: toConfig(initEditor(initialConfig).doc), version: initialVersion });
   const [history, setHistory] = useState(initialHistory);
+  const [name, setName] = useState({ title: initialTitle, ownerName: initialOwnerName });
+  const title = name.title;
   const [previewing, setPreviewing] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [saving, startSaving] = useTransition();
@@ -201,8 +205,11 @@ export function TreeEditor({ slug, title, username, catalog, initialConfig, init
           dispatch={dispatch}
           title={title}
           username={username}
-          tabs={["decorations", "tree", "scene", "options", "history"]}
-          renderTab={() => (
+          tabs={["decorations", "tree", "scene", "options", "name", "history"]}
+          renderTab={(tab) =>
+            tab === "name" ? (
+              <TreeNameForm slug={slug} initial={name} onSaved={setName} />
+            ) : (
             <Panel icon={<History />} title="Saved versions" hint="last 20 saves">
                   <ol className="divide-y divide-line rounded-xl border border-line bg-night-850" data-testid="history-list">
                     {history.map((h) => (
@@ -225,7 +232,8 @@ export function TreeEditor({ slug, title, username, catalog, initialConfig, init
                   </ol>
                   <p className="mt-3 text-sm text-fog">Loading a version puts it in the editor; nothing changes for visitors until you save.</p>
                 </Panel>
-          )}
+            )
+          }
         />
       )}
     </div>

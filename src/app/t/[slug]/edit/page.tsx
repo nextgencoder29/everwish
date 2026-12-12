@@ -40,6 +40,7 @@ async function Editor({ params }: Pick<PageProps<"/t/[slug]/edit">, "params">) {
     <TreeEditor
       slug={slug}
       title={tree.title}
+      ownerName={tree.owner_name}
       username={profile.data?.username ?? null}
       catalog={catalog}
       initialConfig={config}

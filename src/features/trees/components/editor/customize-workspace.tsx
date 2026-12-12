@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState, type Dispatch, type ReactNode } from "react";
-import { Gift, History, Image as ImageIcon, Lightbulb, Snowflake, Sparkles, TreePine } from "lucide-react";
+import { Gift, History, Image as ImageIcon, Lightbulb, PenLine, Snowflake, Sparkles, TreePine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import type { Catalog } from "../../catalog";
@@ -14,10 +14,11 @@ import { BackgroundTile, MusicList, TreeTile } from "../wizard/pickers";
 import { EditablePlacement } from "./editable-placement";
 import { PlacementInspector } from "./placement-inspector";
 
-export type CustomizeTab = "decorations" | "tree" | "scene" | "options" | "history";
+export type CustomizeTab = "decorations" | "tree" | "scene" | "options" | "name" | "history";
 const TAB_INFO: Record<CustomizeTab, { label: string; icon: ReactNode }> = {
   decorations: { label: "Decorations", icon: <Gift className="size-4" /> },
   tree: { label: "Tree", icon: <TreePine className="size-4" /> },
+  name: { label: "Name", icon: <PenLine className="size-4" /> },
   scene: { label: "Background", icon: <ImageIcon className="size-4" /> },
   options: { label: "Lights & music", icon: <Lightbulb className="size-4" /> },
   history: { label: "History", icon: <History className="size-4" /> },
@@ -270,7 +271,7 @@ export function CustomizeWorkspace({ catalog, index, state, dispatch, title, use
             </Panel>
           ) : null}
 
-          {tab === "history" ? renderTab?.("history") : null}
+          {tab === "name" || tab === "history" ? renderTab?.(tab) : null}
         </div>
       </div>
     </div>

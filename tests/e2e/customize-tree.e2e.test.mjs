@@ -278,4 +278,32 @@ describe("tree customization editor", () => {
     assert.deepEqual([final.light_style, final.snowfall, final.version], ["golden", true, 5]);
     await context.close();
   });
+  test("rename a published tree from the Name tab", async () => {
+    const owner = await ownerWithTree(["bauble-red"]);
+    const { context, page } = await signIn(owner.email, `/t/${owner.slug}/edit`);
+    await visible(page, "tree-stage").waitFor();
+    await tab(page, "Name");
+    const title = page.getByLabel("Tree title");
+    const name = page.getByLabel("Name on your tree");
+    assert.equal(await title.inputValue(), "Ivy's tree");
+    assert.equal(await name.inputValue(), "Ivy");
+    const saveName = page.getByTestId("rename-save");
+    assert.ok(await saveName.isDisabled(), "nothing to save until something changes");
+
+    await title.fill("   ");
+    assert.ok(await saveName.isDisabled(), "a blank title can't be saved");
+    await title.fill("  Holly's wishing tree  ");
+    await name.fill("Holly");
+    await shot(page, "rename-tab");
+    await saveName.click();
+    await page.getByTestId("rename-saved").waitFor();
+    const [row] = await rest(`/rest/v1/trees?id=eq.${owner.treeId}&select=title,owner_name,slug`);
+    assert.deepEqual(row, { title: "Holly's wishing tree", owner_name: "Holly", slug: owner.slug }, "trimmed, and the link is unchanged");
+    assert.ok(await saveName.isDisabled(), "saved values become the new baseline");
+    await status(page).getByText("All changes saved").waitFor(); // renaming doesn't dirty the layout
+
+    await page.goto(`${BASE}${owner.path}`);
+    await page.getByText("Holly's wishing tree").first().waitFor();
+    await context.close();
+  });
 });

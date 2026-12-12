@@ -68,3 +68,29 @@ export async function deleteMyTree(treeSlug: string, confirmation: string): Prom
   revalidatePath("/me");
   redirect("/me?deleted=1");
 }
+
+const nameSchema = z.object({
+  slug,
+  title: z.string().trim().min(1, "Give your tree a title").max(40, "Use at most 40 characters"),
+  ownerName: z.string().trim().min(1, "Add the name friends will see").max(30, "Use at most 30 characters"),
+});
+
+/**
+ * Renames a published tree: its title and the name shown on it. The link stays
+ * the same (it uses the tree's id, not its name). Row-level security only lets
+ * owners change their own trees.
+ */
+export async function renameTree(input: z.input<typeof nameSchema>): Promise<SettingsResult> {
+  const parsed = nameSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  if (!(await signedIn())) return { ok: false, message: "Please sign in to change your tree." };
+  const { data, error } = await (await createClient())
+    .from("trees")
+    .update({ title: parsed.data.title, owner_name: parsed.data.ownerName })
+    .eq("slug", parsed.data.slug)
+    .select("id");
+  if (error) return { ok: false, message: "That didn't save. Please try again." };
+  if (!data?.length) return { ok: false, message: COPY.TREE_NOT_FOUND };
+  revalidatePath("/me");
+  return { ok: true };
+}
